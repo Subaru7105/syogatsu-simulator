@@ -12,7 +12,7 @@
 - 調整する数値は `src/config/gameConfig.ts` だけに書く。変えたら `docs/PRODUCT_SPEC.md` も直す
 - `src/domain/` は純粋な計算だけ。画面・保存・現在時刻・乱数に依存しない。乱数の種は画面側から渡す(ESLintで検査)
 - スマホ縦の1列が基準。360×640で、選択肢4つが見えるようにする
-- まとまった変更は、`npm run verify` を通したら自動でコミットする。pushは頼まれたときだけ(mainにpushすると、GitHub Pagesに公開される)
+- まとまった変更は、`npm run verify` を通したら自動でコミットする。pushは頼まれたときだけ(mainにpushすると、Vercelで https://syogatsu-simulator.vercel.app/ に公開される)
 - タスクの変更はワンタップ。確認ダイアログや必須の入力を足さない
 - お金を使うこと、やめることに、点数の罰を付けない。所持金を超えた借金だけは、精神力を下げる
 - キャラクターは16×20マス・16色までで、部品を `src/character/parts.ts` に描き、画面で重ねる。背景の小物は `npm run art` で画像にする。`参考/` と `提案/` はコミットしない
