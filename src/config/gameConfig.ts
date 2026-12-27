@@ -424,12 +424,19 @@ export const GAME_CONFIG: GameConfig = {
 
     // 予定外: 得るものは大きいが、時間・お金・体力のどれかを持っていかれる。1回選ぶと、もう出ない
     // byAge のある出来事は、年齢で内容が変わる。どちらにも入らない年齢(26〜32歳)は、元の題名のまま
+    // byGender のある出来事は、性別で内容が変わる。1つの出来事には、どちらか片方だけを付ける
     { id: 'invite', kind: 'unplanned', title: '友だちから急な誘い', line: '来てよかった。よく笑った。', minutes: 120, costYen: 2000, stamina: -18, spirit: 5, effects: { relationship: 150 }, from: 11 * 60, until: 21 * 60, byAge: [
       { ages: YOUNGER, title: 'カラオケに急な誘い', line: '声が枯れるまで歌った。' },
       { ages: OLDER, title: '十年ぶりの友だちと再会', line: '十年ぶりなのに、昨日の続きみたいだった。' },
     ] },
-    { id: 'mochi', kind: 'unplanned', title: '餅つきに飛び入り', line: '腕がぱんぱん。お餅は最高。', minutes: 60, costYen: 0, stamina: -18, spirit: 4, effects: { health: 45, relationship: 45 }, until: 16 * 60, days: ['2026-12-30', '2027-01-02', '2027-01-03'] },
-    { id: 'lucky-bag', kind: 'unplanned', title: '福袋の行列に並ぶ', line: '中身は、まあまあ当たり。', minutes: 120, costYen: 3000, stamina: -22, spirit: 6, effects: { hobby: 150 }, until: 15 * 60, days: ['2027-01-01', '2027-01-02'] },
+    { id: 'mochi', kind: 'unplanned', title: '餅つきに飛び入り', line: '腕がぱんぱん。お餅は最高。', minutes: 60, costYen: 0, stamina: -18, spirit: 4, effects: { health: 45, relationship: 45 }, until: 16 * 60, days: ['2026-12-30', '2027-01-02', '2027-01-03'], byGender: {
+      female: { title: '餅つきの、つき手になる', line: '重い杵がきれいに決まって、拍手が起きた。' },
+      male: { title: '餅つきの、返し手になる', line: '杵が怖い。でも、息が合うと楽しい。' },
+    } },
+    { id: 'lucky-bag', kind: 'unplanned', title: '福袋の行列に並ぶ', line: '中身は、まあまあ当たり。', minutes: 120, costYen: 3000, stamina: -22, spirit: 6, effects: { hobby: 150 }, until: 15 * 60, days: ['2027-01-01', '2027-01-02'], byGender: {
+      female: { title: 'コスメの福袋に並ぶ', line: '使ったことのない色に、ときめいた。' },
+      male: { title: 'スニーカーの福袋に並ぶ', line: 'サイズはぴったり。色は冒険だった。' },
+    } },
     { id: 'cousins', kind: 'unplanned', title: '親戚の子の遊び相手', line: '全力で遊んだ。全力で疲れた。', minutes: 90, costYen: 0, stamina: -24, spirit: -15, effects: { relationship: 90, health: 45 }, until: 18 * 60, days: ['2027-01-01', '2027-01-02', '2027-01-03'], byAge: [
       { ages: YOUNGER, title: 'いとこたちと羽根つき', line: '負けて、顔に墨を塗られた。' },
       { ages: OLDER, title: '親戚の子たちと本気の鬼ごっこ', line: '三分で息が切れた。それでも鬼は続いた。' },
@@ -438,7 +445,10 @@ export const GAME_CONFIG: GameConfig = {
       { ages: YOUNGER, title: '祖父母の家の大そうじを手伝う', line: 'お礼に、お年玉をもらった。' },
       { ages: OLDER, title: '実家の重い家具を動かす', line: 'お礼にと、お金を包んでくれた。' },
     ] },
-    { id: 'bath', kind: 'unplanned', title: 'ふらっと銭湯へ', line: '大きいお風呂は、それだけでごちそう。', minutes: 90, costYen: 600, stamina: 18, spirit: 15, effects: { rest: 90 }, from: 14 * 60, until: 21 * 60 },
+    { id: 'bath', kind: 'unplanned', title: 'ふらっと銭湯へ', line: '大きいお風呂は、それだけでごちそう。', minutes: 90, costYen: 600, stamina: 18, spirit: 15, effects: { rest: 90 }, from: 14 * 60, until: 21 * 60, byGender: {
+      female: { title: 'ふらっと銭湯で、ゆず湯', line: 'ゆずの香りが、帰り道までついてきた。' },
+      male: { title: 'ふらっと銭湯で、サウナ', line: '三回目の水風呂で、何かを悟った。' },
+    } },
     { id: 'snow', kind: 'unplanned', title: '雪だ！外に出る', line: '小さい雪だるまができた。', minutes: 60, costYen: 0, stamina: -14, spirit: 8, effects: { health: 60, hobby: 30 }, until: 17 * 60 },
     { id: 'redecorate', kind: 'unplanned', title: '急に模様替えしたい', line: '部屋が少し広くなった。', minutes: 120, costYen: 0, stamina: -25, spirit: -6, effects: { achievement: 120 }, until: 18 * 60, byAge: [
       { ages: YOUNGER, title: '棚を自作してみる', line: '少し傾いたけど、自分の棚だ。' },

@@ -48,6 +48,16 @@ describe('主人公', () => {
     for (const [x, y] of [[a, b], [b, c], [a, c]]) expect(x!.filter((t) => !y!.includes(t))).toHaveLength(5)
     for (const l of lives) expect(l.scores).toEqual(lives[0]!.scores)
   })
+  it('性別で予定外の出来事が変わり、点数は変わらない', () => {
+    const [f, m] = (['female', 'male'] as const).map((gender) => withProfile(C, { age: 30, gender, moneyYen: C.budgetYen }))
+    const events = (c: GameConfig) => c.activities.filter((a) => a.kind === 'unplanned').map((a) => a.title)
+    expect(events(f!).filter((t) => !events(m!).includes(t))).toHaveLength(3)
+    for (let seed = 0; seed < 20; seed++) {
+      expect(resultOf(f!, wholeLife({}, seed, f)).axisScores).toEqual(resultOf(m!, wholeLife({}, seed, m)).axisScores)
+    }
+    // 両方を付けると、年齢によって性別の内容が隠れてしまう
+    expect(C.activities.filter((a) => a.byAge && a.byGender)).toEqual([])
+  })
   it('所持金は残りの額だけに効き、点数は変えない', () => {
     const rich = withProfile(C, { age: 20, gender: 'male', moneyYen: 40_000 })
     expect(summarizePlan(rich, {}).remainingYen).toBe(26_000)
