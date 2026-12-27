@@ -1,7 +1,6 @@
-import sun from '../../character/assets/sun.png'
-import { Body } from '../../character/Character'
 import { formatClock, formatDate } from '../../domain/format'
 import type { DayDefinition, LifeState } from '../../domain/types'
+import { HolidayScene } from './HolidayScene'
 import './landing.css'
 
 interface Props {
@@ -22,8 +21,7 @@ export function Landing({ days, paused, onResume, onStart, onHistory }: Props) {
       </p>
 
       <div className="landing-art">
-        <img className="landing-sun" src={sun} width={32} height={32} alt="" />
-        <Body alt="赤いはんてんを着て、大きなみかんを抱えた子" />
+        <HolidayScene />
       </div>
 
       <div className="landing-copy">

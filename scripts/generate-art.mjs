@@ -1,4 +1,4 @@
-// 背景の小物(こたつ、月、初日の出)のドット絵を生成する。`npm run art`
+// 背景の小物(こたつ、テレビ、神社、月、初日の出など)のドット絵を生成する。`npm run art`
 // キャラクターは画像にせず、src/character/parts.ts の部品を画面で重ねる。
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -69,7 +69,35 @@ function sun(n) {
   )
 }
 
+/** 四角を順に塗って作る、形の単純な小物。[色, 左, 上, 幅, 高さ] */
+const blocks = (w, h, list) => {
+  const grid = Array.from({ length: h }, () => Array(w).fill(null))
+  for (const [color, x, y, bw, bh] of list) for (let r = y; r < y + bh; r++) for (let c = x; c < x + bw; c++) grid[r][c] = color
+  return grid
+}
+const RED = '#c24a3c'
+const DARK_RED = '#8f2f2b'
+const ROOF = '#3d4256'
+const SHRINE = blocks(36, 30, [
+  // 屋根は、下の段ほど広い
+  ...[0, 1, 2, 3, 4, 5].map((i) => [i === 0 ? ROOF : '#5b6280', 9 - i * 1.5 - (i % 2) / 2, 1 + i, 18 + i * 3 + (i % 2), 1]),
+  [ROOF, 7, 0, 2, 2], [ROOF, 27, 0, 2, 2], [ROOF, 0, 7, 36, 2],
+  [RED, 3, 9, 30, 2], ['#f3e6cc', 4, 11, 28, 15], ['#4a3035', 11, 11, 14, 15],
+  [RED, 4, 11, 2, 15], [RED, 30, 11, 2, 15], [DARK_RED, 10, 11, 2, 15], [DARK_RED, 24, 11, 2, 15],
+  // しめ縄と紙垂、鈴
+  ['#e6bb58', 12, 11, 12, 1], ['#ffffff', 13, 12, 1, 2], ['#ffffff', 22, 12, 1, 2], ['#e6bb58', 17, 12, 2, 2],
+  [COLORS.m, 2, 26, 32, 2], [COLORS.n, 0, 28, 36, 2],
+])
+const TORII = blocks(24, 24, [
+  [ROOF, 0, 0, 24, 2], [RED, 1, 2, 22, 2], [RED, 3, 8, 18, 2], [DARK_RED, 11, 4, 2, 4],
+  [RED, 5, 4, 3, 20], [RED, 16, 4, 3, 20], [DARK_RED, 7, 4, 1, 20], [DARK_RED, 18, 4, 1, 20], [ROOF, 4, 22, 5, 2], [ROOF, 15, 22, 5, 2],
+])
+const TV = blocks(22, 19, [
+  ['#2b2c35', 0, 0, 22, 14], ['#8fc1d9', 2, 2, 18, 10], ['#2b2c35', 9, 14, 4, 1], [COLORS.m, 0, 15, 22, 2], [COLORS.n, 1, 17, 20, 2],
+])
+
 mkdirSync(OUT, { recursive: true })
+for (const [name, grid] of Object.entries({ shrine: SHRINE, torii: TORII, tv: TV })) writeFileSync(join(OUT, `${name}.png`), png(grid))
 for (const [name, rows] of Object.entries(PROPS)) {
   writeFileSync(join(OUT, `${name}.png`), png(rows.map((row) => [...row].map((ch) => COLORS[ch] ?? null))))
 }

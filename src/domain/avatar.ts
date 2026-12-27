@@ -19,7 +19,7 @@ export type Avatar = { [P in AvatarPart]: keyof (typeof AVATAR_PARTS)[P]['option
 export const PART_IDS = Object.keys(AVATAR_PARTS) as AvatarPart[]
 export const optionsOf = (part: AvatarPart) => Object.entries(AVATAR_PARTS[part].options) as [Avatar[AvatarPart], string][]
 
-/** すぐ選べる見本。先頭は、タイトル画面にも出る */
+/** すぐ選べる見本。タイトル画面で過ごす人たちの元にもなる */
 export const AVATAR_PRESETS: { id: string; name: string; avatar: Avatar }[] = [
   { id: 'bob', name: '丸いボブ', avatar: { skin: 'light', hairStyle: 'bob', hairColor: 'brown', face: 'normal', glasses: 'none', wear: 'hanten', wearColor: 'red', item: 'mandarin' } },
   { id: 'long', name: 'ロングヘア', avatar: { skin: 'fair', hairStyle: 'long', hairColor: 'blue', face: 'normal', glasses: 'none', wear: 'hanten', wearColor: 'navy', item: 'tea' } },

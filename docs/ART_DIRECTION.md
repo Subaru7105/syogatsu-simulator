@@ -11,6 +11,7 @@ A small character assembled from parts the user approved. Where this section con
 - Clothes and items belong to a New Year holiday at home, not to work or school
 - Looks are not tied to gender or age. They are drawn at random; six presets and every part can be chosen
 - The expression is the player's choice and does not change during play; tiredness, debt and mood are told by text and gauges
+- The landing scene is 96×66 cells: outdoors above, a room below. Poses are extra layers in `src/character/poses.ts`, two frames each
 - Enlarge by whole multiples only. Do not imitate existing characters
 
 ## 1. Overall direction (original brief)

@@ -19,29 +19,11 @@
   font-weight: 700;
 }
 .landing-art {
-  --dot: 9px;
   position: relative;
   height: min(40svh, 320px);
   flex: none;
   overflow: hidden;
   border-bottom: 3px solid var(--ink);
-}
-.landing-sun {
-  position: absolute;
-  /* 絵の1ドットを、画面の --dot ピクセルで描く */
-  left: 50%;
-  bottom: calc(var(--dot) * -2);
-  width: calc(var(--dot) * 32);
-  height: calc(var(--dot) * 32);
-  margin-left: calc(var(--dot) * -16);
-  image-rendering: pixelated;
-}
-.landing .body-character {
-  position: absolute;
-  left: 50%;
-  --dot: 13px;
-  bottom: 0;
-  transform: translateX(-50%);
 }
 .landing-copy {
   padding: 18px 20px 24px;
@@ -117,20 +99,12 @@
   font-weight: 700;
 }
 @media (max-height: 830px) {
-  .landing .body-character {
-    --dot: 11px;
-  }
   .landing-art {
-    --dot: 8px;
     height: 36svh;
   }
 }
 @media (max-height: 740px) {
-  .landing .body-character {
-    --dot: 8px;
-  }
   .landing-art {
-    --dot: 6px;
     height: 200px;
   }
   .landing-copy {
@@ -139,9 +113,6 @@
 }
 /* 横向きは、左に言葉、右に絵 */
 @media (max-height: 480px) and (min-width: 600px) {
-  .landing .body-character {
-    --dot: 13px;
-  }
   main:has(.landing) {
     max-width: 900px;
   }
@@ -154,7 +125,6 @@
     justify-content: flex-start;
   }
   .landing-art {
-    --dot: 9px;
     grid-area: 2 / 2;
     height: auto;
     border: 0;

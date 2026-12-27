@@ -5,10 +5,10 @@ import type { Avatar } from '../domain/avatar'
 // s,S,p=肌とほお  h,H=髪  o,O=服  k=輪郭。ほかの文字は FIXED か、持ち物ごとの色。
 
 /** 行番号と、その行の16マス */
-type Layer = Record<number, string>
+export type Layer = Record<number, string>
 type Palette = Record<string, string>
 
-const FIXED: Palette = { k: '#16161c', w: '#f6ead2', n: '#2a2a33', y: '#e6bb58', r: '#c23b45', d: '#4a3530', j: '#4b5570', m: '#b5463f', G: '#8a5227' }
+const FIXED: Palette = { k: '#16161c', w: '#f6ead2', n: '#2a2a33', y: '#e6bb58', r: '#c23b45', d: '#4a3530', j: '#4b5570', m: '#b5463f', a: '#f39a32', G: '#8a5227' }
 
 /** 基本、影、ほお */
 const SKIN: Record<Avatar['skin'], [string, string, string]> = {
@@ -281,8 +281,10 @@ const ITEM: Record<Avatar['item'], { rows: Layer; colors: Palette }> = {
 /** 設定画面の色見本。色を選ぶ項目だけにある */
 export const SWATCHES: { [part: string]: Record<string, readonly string[]> | undefined } = { skin: SKIN, hairColor: HAIR, wearColor: WEAR_COLOR }
 
-/** 20行×16列の色。nullは透明 */
-export function compose(avatar: Avatar): (string | null)[][] {
+export type Grid = (string | null)[][]
+
+/** 20行×16列の色。nullは透明。poseは、いちばん上に重ねる仕草 */
+export function compose(avatar: Avatar, pose: Layer = {}): Grid {
   const [s, S, p] = SKIN[avatar.skin]
   const [h, H] = HAIR[avatar.hairColor]
   const [o, O] = WEAR_COLOR[avatar.wearColor]
@@ -307,6 +309,7 @@ export function compose(avatar: Avatar): (string | null)[][] {
   // 濃い肌では茶色の枠が埋もれるので、明るい金色にする
   if (avatar.glasses === 'on') lay(GLASSES, ['tan', 'brown', 'deep'].includes(avatar.skin) ? { G: '#e6bb58' } : {})
   lay(ITEM[avatar.item].rows, ITEM[avatar.item].colors)
+  lay(pose)
   return grid
 }
 
@@ -317,15 +320,19 @@ export function avatarImage(avatar: Avatar): string {
   const key = JSON.stringify(avatar)
   const made = cache.get(key)
   if (made) return made
+  const image = gridImage(compose(avatar))
+  cache.set(key, image)
+  return image
+}
+
+export function gridImage(grid: Grid): string {
   const paths = new Map<string, string>()
-  compose(avatar).forEach((row, y) =>
+  grid.forEach((row, y) =>
     row.forEach((color, x) => {
       if (color) paths.set(color, `${paths.get(color) ?? ''}M${x} ${y}h1v1h-1z`)
     }),
   )
   const body = [...paths].map(([color, d]) => `<path fill="${color}" d="${d}"/>`).join('')
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="20" viewBox="0 0 16 20" shape-rendering="crispEdges">${body}</svg>`
-  const image = `data:image/svg+xml,${encodeURIComponent(svg)}`
-  cache.set(key, image)
-  return image
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }

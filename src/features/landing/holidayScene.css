@@ -1,0 +1,156 @@
+/* 場面は横96×縦66マス。1マスの大きさは --dot で決め、位置もすべてマスで書く */
+.holiday {
+  --dot: 3px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  /* 下から、畳・壁・梁・雪の積もった地面 */
+  background: linear-gradient(
+    to top,
+    #b98552 calc(var(--dot) * 4),
+    #f3dcbd calc(var(--dot) * 4) calc(var(--dot) * 29),
+    #6b4636 calc(var(--dot) * 29) calc(var(--dot) * 31),
+    #fff calc(var(--dot) * 31) calc(var(--dot) * 33),
+    #c4d3de calc(var(--dot) * 33) calc(var(--dot) * 36),
+    transparent calc(var(--dot) * 36)
+  );
+}
+@media (min-width: 384px) and (min-height: 741px) {
+  .holiday {
+    --dot: 4px;
+  }
+}
+.holiday-stage {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--dot) * 96);
+  height: calc(var(--dot) * 66);
+  margin-left: calc(var(--dot) * -48);
+}
+.holiday img,
+.holiday i,
+.holiday-person {
+  position: absolute;
+  left: calc(var(--dot) * var(--x, 0));
+  bottom: calc(var(--dot) * var(--y, 0));
+  width: calc(var(--dot) * var(--w));
+  height: calc(var(--dot) * var(--h));
+  image-rendering: pixelated;
+}
+.holiday-person,
+.holiday-person img {
+  --w: 16;
+  --h: 20;
+}
+.holiday-person img {
+  --x: 0;
+  --y: 0;
+}
+.holiday .holiday-sun {
+  --w: 32;
+  --h: 32;
+  --x: 36;
+  --y: 32;
+}
+.holiday .holiday-shrine {
+  --w: 36;
+  --h: 30;
+  --x: 4;
+  --y: 35;
+}
+.holiday .holiday-torii {
+  --w: 24;
+  --h: 24;
+  --x: 66;
+  --y: 35;
+}
+.is-praying {
+  --x: 14;
+  --y: 33;
+  --beat: 3.2s;
+}
+.is-running {
+  --x: 58;
+  --y: 32;
+  --beat: 0.36s;
+}
+.is-eating {
+  --x: 12;
+  --y: 6;
+  --beat: 2.4s;
+}
+.holiday .holiday-kotatsu {
+  --w: 24;
+  --h: 10;
+  --x: 8;
+  --y: 2;
+}
+.is-watching {
+  --x: 44;
+  --y: 3;
+  --beat: 4s;
+}
+.holiday .holiday-cushion {
+  --w: 20;
+  --h: 4;
+  --x: 42;
+  --y: 2;
+  background: var(--wine);
+  border-bottom: var(--dot) solid var(--wine-dark);
+}
+.holiday .holiday-tv {
+  --w: 22;
+  --h: 19;
+  --x: 68;
+  --y: 3;
+}
+.holiday .holiday-screen {
+  --w: 18;
+  --h: 10;
+  --x: 70;
+  --y: 10;
+  background: linear-gradient(#8fc1d9 60%, #6fa36b 60%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .holiday-person img {
+    animation: holiday-frame var(--beat) steps(1) infinite;
+  }
+  .holiday-screen {
+    animation: holiday-tv 6s steps(1) infinite;
+  }
+  .is-running {
+    left: 0;
+    animation: holiday-run 9s linear -4s infinite;
+  }
+}
+.holiday-person img + img {
+  opacity: 0;
+  animation-delay: calc(var(--beat) / -2);
+}
+@keyframes holiday-frame {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes holiday-tv {
+  33% {
+    background: linear-gradient(90deg, #e8a267 50%, #c23b45 50%);
+  }
+  66% {
+    background: linear-gradient(#2f3252 50%, #e6bb58 50%);
+  }
+}
+@keyframes holiday-run {
+  from {
+    transform: translateX(calc(var(--dot) * -16));
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}

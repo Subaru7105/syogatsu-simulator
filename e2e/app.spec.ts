@@ -238,6 +238,23 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await expect(page.getByRole('tab')).toHaveCount(5)
     })
 
+    test('タイトル画面に過ごす人たちが映り、動きを減らす設定では止まる', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto('/')
+      const scene = page.getByRole('img', { name: /お参りする人、走る人、こたつでみかんを食べる人、テレビを見る人/ })
+      await expect(scene).toBeInViewport({ ratio: 1 })
+      expect(await scene.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0)
+      // 止まっているときも、全員が1コマ目で見えている
+      const people = page.locator('.holiday-person')
+      await expect(people).toHaveCount(4)
+      for (const person of await people.all()) {
+        await expect(person).toBeInViewport({ ratio: 0.9 })
+        expect(await person.locator('img').evaluateAll((all) => all.map((img) => getComputedStyle(img).opacity))).toEqual(['1', '0'])
+      }
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      expect(await scene.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBeGreaterThan(4)
+    })
+
     test('途中で中断すると続きから遊べ、終了すると残らない', async ({ page }) => {
       const resume = page.getByRole('button', { name: /^続きから/ })
       const leave = page.getByRole('button', { name: '中断・終了' })
