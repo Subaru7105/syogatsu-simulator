@@ -20,6 +20,7 @@ export const GAME_CONFIG: GameConfig = {
     moneyStepYen: 1_000,
     limits: { age: [18, 99], moneyYen: [0, 1_000_000] },
   },
+  planComment: { lightBelow: 0.2, mostlyFrom: 0.65, mainlyFrom: 0.35, leadBy: 0.1 },
   // 初めの5日間で、予定・好きなこと・予定外を合わせても、全部を満たすのは難しい量にしている。
   // 期間を変えると、日数に比例して増減する
   targetMinutes: { rest: 1600, hobby: 800, achievement: 480, relationship: 660, health: 420 },

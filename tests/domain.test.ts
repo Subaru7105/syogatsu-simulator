@@ -5,6 +5,7 @@ import { formatClock, formatDate, formatDelta, formatMinutes, formatYen } from '
 import { addRun, MAX_RUNS, parseRuns, toPastRun } from '../src/domain/history'
 import { autoDay, autoToEnd, choicesFor, choose, isLastDay, remainingTasks, resultOf, startLife, wakeUp } from '../src/domain/life'
 import { addTask, INITIAL_PLAN, isPreset, isSamePlan, modeOf, parsePlan, searchTemplates, setTaskMode, tasksOf } from '../src/domain/plan'
+import { kindShares, planComment } from '../src/domain/planComment'
 import { availableMinutes, summarizePlan } from '../src/domain/planSummary'
 import { AVATAR_PRESETS, optionsOf, PART_IDS, type Avatar } from '../src/domain/avatar'
 import { compose } from '../src/character/parts'
@@ -106,6 +107,30 @@ describe('休みの期間', () => {
     expect(movePeriod(period, 'to', '2026-12-29')).toEqual({ from: period.from, to: period.from })
     expect(['2026-12-28', '2026-12-31', '2027-01-02', '2027-01-05'].map((d) => nearestEnd(GAME_CONFIG, period, d))).toEqual(['from', 'from', 'to', 'to'])
     for (const bad of [null, 'x', {}, { from: '2026-12-27', to: '2027-01-03' }, { from: '2027-01-03', to: '2026-12-30' }]) expect(parsePeriod(GAME_CONFIG, bad)).toEqual(period)
+  })
+})
+
+describe('計画へのひとこと', () => {
+  const day = (plan: Plan, date: string) => summarizePlan(C, plan).days.filter((d) => d.date === date)
+  const say = (plan: Plan, date: string) => planComment(C, day(plan, date))
+  it('割合の合計は1で、複数の種類を持つ予定は時間を分ける', () => {
+    for (const { plan } of C.presets) {
+      const shares = kindShares(summarizePlan(C, plan).days)!
+      expect(Object.values(shares).reduce((a, b) => a + b, 0)).toBeCloseTo(1)
+    }
+    const only = { ...skipAll, 'onsen@2027-01-02': 'self' } as Plan
+    expect(kindShares(day(only, '2027-01-02'))).toMatchObject({ rest: 150 / 180, health: 30 / 180, chore: 0 })
+  })
+  it('いちばん多い種類と、その多さで変わる', () => {
+    expect(say({}, '2026-12-30')).toBe('ほとんど家事だね。誰かにお願いしてもいいかも。')
+    expect(say({}, '2026-12-31')).toContain('家事が多め')
+    expect(say({ cooking: 'timeSaving' }, '2026-12-31')).toContain('人と会う予定ばかり')
+    expect(say({ 'onsen@2027-01-02': 'self' }, '2027-01-02')).toBe('趣味も休息も、バランスよく入ってるね。')
+  })
+  it('予定がない日と、手放して少なくなった日は、そのことを言う', () => {
+    expect(say(skipAll, '2027-01-01')).toContain('予定なし')
+    expect(say({ laundry: 'timeSaving' }, '2027-01-03')).toContain('空いた時間')
+    expect(say({ laundry: 'skip' }, '2027-01-03')).toContain('やらないって決めるのも')
   })
 })
 

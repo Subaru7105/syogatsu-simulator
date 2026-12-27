@@ -389,6 +389,39 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       expect(warned).toBeGreaterThan(0)
     })
 
+    test('案内のひとことが予定の種類の割合で変わり、変わっても下の予定がずれない', async ({ page }) => {
+      const line = page.locator('.guide-line')
+      const preset = (name: string) => page.getByRole('button', { name: new RegExp(`^${name}`) })
+      await start(page, 'ざっくり')
+      await page.evaluate(() => document.fonts.ready)
+      const heights = new Set<number>()
+      const measure = async () => heights.add(await line.evaluate((el) => Math.round(el.getBoundingClientRect().height)))
+      await expect(line).toHaveText('家事が多めだね。ひとつ手放してもいいかも。')
+      for (const [name, text] of [['のんびり休む', '家事も休息も、'], ['思いきり楽しむ', '家事も趣味も、'], ['お金で時間を買う', '人と会う予定も趣味も、']] as const) {
+        await preset(name).click()
+        await expect(line).toContainText(text)
+        await measure()
+      }
+      expect(heights.size).toBe(1)
+      await page.screenshot({ path: `test-results/shots/${screen}-comment-rough.png` })
+
+      // こまかく決めるときは、見ている日について話す
+      await preset('いつもどおり').click()
+      await page.getByRole('button', { name: 'こまかく', exact: true }).click()
+      heights.clear()
+      for (const [date, text] of [['12/31', '家事が多め'], ['1/1', '人と会う予定が多め'], ['1/2', '趣味が多め'], ['12/30', 'ほとんど家事']] as const) {
+        await openDay(page, date)
+        await expect(line).toContainText(text)
+        await measure()
+      }
+      await page.getByRole('button', { name: /^大掃除の時間を買う/ }).click()
+      await page.getByRole('button', { name: '年末の買い出しを今回はやめる' }).click()
+      await expect(line).toHaveText('空いた時間は、ぜんぶ自分のものだよ。')
+      await measure()
+      expect(heights.size).toBe(1)
+      await page.screenshot({ path: `test-results/shots/${screen}-comment-detail.png` })
+    })
+
     test('夜に「最後までおまかせ」を押すと、残りの日が進んで結果と記録に残る', async ({ page }) => {
       const rest = page.getByRole('button', { name: '最後までおまかせ' })
       await start(page)

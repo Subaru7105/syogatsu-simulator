@@ -3,6 +3,7 @@ import { Guide } from '../../character/Character'
 import { formatDate, formatDays, formatMinutes, formatProfile, formatYen } from '../../domain/format'
 import type { DayPlan, GameConfig, Period, Plan, PlanSummary, Profile, TaskMode } from '../../domain/types'
 import { INITIAL_PLAN } from '../../domain/plan'
+import { planComment } from '../../domain/planComment'
 import type { PlanStyle } from '../../state/planStorage'
 import { AddTaskDialog } from './AddTaskDialog'
 import { DayTabs } from './DayTabs'
@@ -33,12 +34,10 @@ interface Props {
   onTitle: () => void
 }
 
-function guideFor(summary: PlanSummary, style: PlanStyle): string {
+/** 「ざっくり」では休み全体、「こまかく」では見ている日の予定について話す */
+function guideFor(config: GameConfig, summary: PlanSummary, days: DayPlan[]): string {
   if (summary.remainingYen < 0) return `${formatYen(-summary.remainingYen)}の借金になるね。精神力が下がるよ。`
-  if (style === 'rough') return `どんな${formatDays(summary.days.length)}にする？ 当日の気分で変えてもいいよ。`
-  if (summary.timeSavingTasks.length > 0) return '空いた時間は、ぜんぶ自分のものだよ。'
-  if (summary.skippedTasks.length > 0) return 'うん。やらないって決めるのも、いいと思う。'
-  return 'これ、誰かにお願いしてもいいんじゃない？'
+  return planComment(config, days)
 }
 
 export function Planner({ config, profile, period, plan, ownPlan, style, summary, drawRandom, onProfile, onPeriod, onStyle, onReplace, onChange, onAdd, onRun, onTitle }: Props) {
@@ -69,7 +68,7 @@ export function Planner({ config, profile, period, plan, ownPlan, style, summary
     if (panel.current && panel.current.getBoundingClientRect().top < 0) panel.current.scrollIntoView({ block: 'start' })
   }, [selected])
 
-  const line = guideFor(summary, style)
+  const line = guideFor(config, summary, style === 'rough' ? summary.days : [day])
   const changed = Object.keys(plan).length > 0
   return (
     <div className="planner" ref={root}>

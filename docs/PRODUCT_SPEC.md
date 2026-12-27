@@ -20,6 +20,8 @@ At the user's request the instant simulation became a day-by-day life the player
 
 **Planning style** — a switch in the plan header chooses `ざっくり` (first-time default: pick one of five ways to spend the holiday) or `こまかく` (day tabs, one item at a time). It can be changed at any time, both edit the same plan, and the choice is remembered. A plan edited by hand stays available as `自分で決めた予定` until the page is closed.
 
+**Comment while planning** — the character's line depends on what the planned time is made of: chores, rest, hobby, achievement, relationship, health. `ざっくり` looks at the whole holiday, `こまかく` at the day shown. A kind with 65% or more is called `ほとんど`/`ばかり`; 35% or more with a 10-point lead is `多め`; otherwise the top two are named as balanced. If plans fill under 20% of the available time after buying time or skipping, or there are none, the line is about the free time instead. Debt always comes first. Lines never judge, and the bubble keeps its height.
+
 **Looking back** — the result shows a timeline (`いつ何をしたか`) of every action by day and time. The last 20 finished runs are stored on the device only and can be opened from the result and landing screens (`これまでの記録`).
 
 **Holiday period** — a slider under the plan title sets the first and last day with two round handles, from 1 to 9 days within 12/28–1/5. Each day has a tick and a date, and the line between the handles is filled. Dragging, arrow keys and tapping a day all work. The default is 12/30–1/3 and the choice is remembered. The handles cannot pass each other; they stop at a single day, from which dragging either way widens the holiday again.

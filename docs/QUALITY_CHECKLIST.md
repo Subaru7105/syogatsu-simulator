@@ -14,6 +14,7 @@ Updated 2026-12-27 for the day-by-day life (PRODUCT_SPEC section 0).
 - [x] Age, gender and money can be set by hand; empty or out-of-range values are not saved. The result screen leads back to the title.
 - [x] Date tabs switch the day by tap or arrow keys and stay visible; an over-full day is marked on its tab.
 - [x] The holiday can be any of the 45 periods within 12/28–1/5; every preset fits each day and every run can be finished.
+- [x] The character's comment follows the mix of planned kinds, for the whole holiday or the day shown, without moving the items below.
 - [x] Every bar says what it represents inside the bar, without clipped text at 360px.
 
 ## 2. Living a day

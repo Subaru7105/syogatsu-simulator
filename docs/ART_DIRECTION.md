@@ -70,7 +70,7 @@ Do not force every accessory into the final design. Keep the silhouette readable
 Possible short lines:
 
 - Landing: `今年の正月、どう過ごす？`
-- Planner: `これ、誰かにお願いしてもいいんじゃない？`
+- Planner: `ほとんど家事だね。誰かにお願いしてもいいかも。` (depends on the plan)
 - Result: `いい時間の使い方ができたね。`
 
 Keep dialogue brief. Do not create a long tutorial.

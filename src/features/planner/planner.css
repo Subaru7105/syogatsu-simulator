@@ -97,13 +97,21 @@
 .outline dt {
   font-weight: 700;
 }
+/* ひとことが変わっても下の予定がずれないよう、いつも2行分を取る */
+.planner .guide-line {
+  display: grid;
+  align-content: center;
+  box-sizing: border-box;
+  min-height: calc(3em + 24px);
+}
 /* 予定カードが早く見えるよう、こまかく決める画面では案内を小さくする */
 .day-panel .avatar {
   --dot: 2px;
   width: 48px;
   height: 48px;
 }
-.day-panel .guide-line {
+.planner .day-panel .guide-line {
+  min-height: calc(3em + 16px);
   padding: 6px 12px;
   font-size: 0.875rem;
 }

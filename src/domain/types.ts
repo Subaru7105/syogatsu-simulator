@@ -249,6 +249,16 @@ export interface GameConfig {
     /** 自分で決めるときに入れられる範囲 */
     limits: { age: [number, number]; moneyYen: [number, number] }
   }
+  /** 計画を見た案内役のひとことの、分かれ目。どれも0〜1の割合 */
+  planComment: {
+    /** 予定がこれより少なければ、空いた時間のことを話す */
+    lightBelow: number
+    /** 1種類がこれ以上なら「ほとんど」 */
+    mostlyFrom: number
+    /** 1種類がこれ以上で、2番目との差もあれば「多め」 */
+    mainlyFrom: number
+    leadBy: number
+  }
   /** 初めの期間での目標。日数に比例して増減する */
   targetMinutes: AxisMinutes
   life: {
