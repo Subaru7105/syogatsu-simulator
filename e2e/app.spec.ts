@@ -76,6 +76,28 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await expect(page.getByText('まだ眠い')).toBeVisible()
     })
 
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      test(`選んだあと、時計が一瞬でも戻らない（動き: ${reducedMotion}）`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion })
+        await start(page)
+        await begin(page)
+        // 1コマだけの表示も逃さないよう、時計の書き換えをすべて記録する
+        await clock(page).evaluate((el) => {
+          const seen = [el.textContent!]
+          Object.assign(window, { seenClocks: seen })
+          new MutationObserver(() => seen.push(el.textContent!)).observe(el, { childList: true, characterData: true, subtree: true })
+        })
+        for (let i = 0; i < 3; i++) {
+          await choices(page).filter({ hasText: '好きなこと' }).first().click()
+          await expect(choices(page).last()).toHaveAttribute('aria-disabled', 'false')
+        }
+        const seen = await page.evaluate(() => (window as unknown as { seenClocks: string[] }).seenClocks)
+        const minutes = seen.map((text) => Number(text.split(':')[0]) * 60 + Number(text.split(':')[1]))
+        expect(minutes.length).toBeGreaterThan(3)
+        expect(minutes).toEqual([...minutes].sort((a, b) => a - b))
+      })
+    }
+
     test('予定はワンタップで変えて戻せ、読み直しても残り、壊れた保存でも始められる', async ({ page }) => {
       await start(page)
       await expect(page.getByRole('button', { name: /の時間を買う/ })).toHaveCount(4)
