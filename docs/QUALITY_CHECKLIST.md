@@ -29,6 +29,7 @@ Updated 2026-12-27 for the day-by-day life (PRODUCT_SPEC section 0).
 - [x] The same seed, plan and choices always give the same result.
 - [x] No direct penalty for spending, skipping, unfinished items or staying up.
 - [x] The result shows the axes, time by type, money, nightly gauges, choices and deterministic feedback.
+- [x] The timeline of the run and of past runs is available after finishing and after a reload; broken records are skipped.
 - [x] The player can retry with one change or restore the initial plan.
 
 ## 4. Visual and accessibility

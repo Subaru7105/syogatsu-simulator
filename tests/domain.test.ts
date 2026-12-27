@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { GAME_CONFIG as C } from '../src/config/gameConfig'
 import { explainResult, nextTimeSavingIdea } from '../src/domain/feedback'
 import { formatClock, formatDate, formatDelta, formatMinutes, formatYen } from '../src/domain/format'
+import { addRun, MAX_RUNS, parseRuns, toPastRun } from '../src/domain/history'
 import { autoDay, choicesFor, choose, isLastDay, remainingTasks, resultOf, startLife, wakeUp } from '../src/domain/life'
 import { addTask, INITIAL_PLAN, isPreset, isSamePlan, modeOf, parsePlan, searchTemplates, setTaskMode, tasksOf } from '../src/domain/plan'
 import { availableMinutes, summarizePlan } from '../src/domain/planSummary'
@@ -34,6 +35,33 @@ describe('ざっくり決める過ごし方', () => {
     const { plan } = C.presets[1]!
     expect(isPreset(C, Object.fromEntries(Object.entries(plan).reverse()))).toBe(true)
     expect(isPreset(C, { ...plan, cooking: 'skip' })).toBe(false)
+  })
+})
+
+describe('これまでの記録', () => {
+  const who = { age: 30, gender: 'female', moneyYen: 18_000 } as const
+  const state = wholeLife({}, 1)
+  const run = toPastRun(C, who, state, 1_000)
+  it('点数と、いつ何をしたかが残り、保存して読み直しても同じ', () => {
+    expect(run.overallScore).toBe(resultOf(C, state).overallScore)
+    expect(run.nights.map((n) => n.date)).toEqual(C.days.map((d) => d.date))
+    for (const { date } of run.nights) {
+      const starts = run.log.filter((l) => l.date === date).map((l) => l.start)
+      expect(starts.length).toBeGreaterThan(3)
+      expect(starts).toEqual([...new Set(starts)].sort((a, b) => a - b))
+    }
+    expect(parseRuns(JSON.parse(JSON.stringify([run])))).toEqual([run])
+  })
+  it('新しい順に、決めた回数まで残る', () => {
+    let runs = [run]
+    for (let i = 1; i <= MAX_RUNS + 5; i++) runs = addRun(runs, { ...run, endedAt: 1_000 + i })
+    expect(runs).toHaveLength(MAX_RUNS)
+    expect(runs[0]!.endedAt).toBe(1_000 + MAX_RUNS + 5)
+  })
+  it('壊れた記録は飛ばし、残りを読む', () => {
+    for (const bad of [null, 'x', {}, 3]) expect(parseRuns(bad)).toEqual([])
+    const broken = [null, {}, { ...run, log: [{}] }, { ...run, log: null }, { ...run, axisScores: {} }, { ...run, profile: { ...who, gender: 'x' } }, { ...run, nights: [1] }]
+    expect(parseRuns([...broken, run])).toEqual([run])
   })
 })
 

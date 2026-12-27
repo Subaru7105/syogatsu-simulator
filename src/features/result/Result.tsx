@@ -1,20 +1,23 @@
 import { Guide } from '../../character/Character'
 import { explainResult, nextTimeSavingIdea } from '../../domain/feedback'
 import { AXIS_LABELS, formatClock, formatDate, formatMinutes, formatProfile, formatYen } from '../../domain/format'
-import { AXES, type LifeResult, type PlanSummary, type Profile } from '../../domain/types'
+import { AXES, type LifeResult, type LogEntry, type PlanSummary, type Profile } from '../../domain/types'
+import { Timeline } from '../history/Timeline'
 import './result.css'
 
 interface Props {
   profile: Profile
   summary: PlanSummary
   result: LifeResult
+  log: LogEntry[]
   onRetry: () => void
   onNewPerson: () => void
+  onHistory: () => void
   onTitle: () => void
   onReset: () => void
 }
 
-export function Result({ profile, summary, result, onRetry, onNewPerson, onTitle, onReset }: Props) {
+export function Result({ profile, summary, result, log, onRetry, onNewPerson, onHistory, onTitle, onReset }: Props) {
   const over = result.remainingYen < 0
   const idea = nextTimeSavingIdea(summary)
   return (
@@ -134,6 +137,11 @@ export function Result({ profile, summary, result, onRetry, onNewPerson, onTitle
         )}
       </section>
 
+      <section aria-labelledby="timeline-title">
+        <h2 id="timeline-title">いつ何をしたか</h2>
+        <Timeline log={log} nights={result.records} />
+      </section>
+
       <section className="result-actions" aria-label="もう一度試す">
         {idea && (
           <p>
@@ -148,6 +156,9 @@ export function Result({ profile, summary, result, onRetry, onNewPerson, onTitle
         </button>
         <button type="button" className="text-button" onClick={onReset}>
           初期プランに戻す
+        </button>
+        <button type="button" className="text-button" onClick={onHistory}>
+          これまでの記録を見る
         </button>
         <button type="button" className="text-button" onClick={onTitle}>
           タイトルへ戻る

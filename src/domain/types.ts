@@ -194,6 +194,18 @@ export interface Profile {
   moneyYen: number
 }
 
+/** 遊び終えた1回分。あとから振り返るために、題名も当時のまま残す */
+export interface PastRun {
+  /** 遊び終えた日時(ミリ秒)。1回ごとの目印も兼ねる */
+  endedAt: number
+  profile: Profile
+  overallScore: number
+  axisScores: Record<Axis, number>
+  spentYen: number
+  log: LogEntry[]
+  nights: { date: string; sleptAt: number }[]
+}
+
 export interface GameConfig {
   days: DayDefinition[]
   tasks: TaskDefinition[]

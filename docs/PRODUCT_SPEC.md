@@ -18,6 +18,8 @@ At the user's request the instant simulation became a day-by-day life the player
 
 **Planning style** — a switch in the plan header chooses `ざっくり` (first-time default: pick one of five ways to spend the holiday) or `こまかく` (day tabs, one item at a time). It can be changed at any time, both edit the same plan, and the choice is remembered. A plan edited by hand stays available as `自分で決めた予定` until the page is closed.
 
+**Looking back** — the result shows a timeline (`いつ何をしたか`) of every action by day and time. The last 20 finished runs are stored on the device only and can be opened from the result and landing screens (`これまでの記録`).
+
 **Debt** — spending beyond the money on hand is allowed but becomes debt. Each newly borrowed ¥1,000 lowers spirit by 4 on that action (shown beforehand), and sleeping in debt restores 10 less spirit. The score has no direct deduction.
 
 **Planning screen (`こまかく`)** — date tabs (12/30–1/3) stay at the top and show one day at a time. A day over its available time is marked `時間超過` on its tab. The time bar names each part and its length inside the bar (`食事・身支度` / `予定` / `自由時間`); short parts keep enough width for the text, so lengths are approximate. The bottom totals cover all five days, with axis names inside their meters.

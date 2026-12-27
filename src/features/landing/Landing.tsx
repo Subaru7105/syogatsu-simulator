@@ -4,7 +4,7 @@ import { formatDate } from '../../domain/format'
 import type { DayDefinition } from '../../domain/types'
 import './landing.css'
 
-export function Landing({ days, onStart }: { days: DayDefinition[]; onStart: () => void }) {
+export function Landing({ days, onStart, onHistory }: { days: DayDefinition[]; onStart: () => void; onHistory: (() => void) | null }) {
   return (
     <div className="landing">
       <p className="landing-title">
@@ -32,7 +32,13 @@ export function Landing({ days, onStart }: { days: DayDefinition[]; onStart: () 
         <button type="button" className="primary landing-cta" onClick={onStart}>
           正月休みをシミュレーション
         </button>
-        <p className="landing-note">登録不要・5日間を数分で体験</p>
+        {onHistory ? (
+          <button type="button" className="text-button landing-history" onClick={onHistory}>
+            これまでの記録を見る
+          </button>
+        ) : (
+          <p className="landing-note">登録不要・5日間を数分で体験</p>
+        )}
       </div>
 
       <ol className="landing-road" aria-label="5日間の流れ">

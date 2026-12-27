@@ -78,6 +78,10 @@
   font-size: 0.875rem;
   color: var(--muted);
 }
+.landing-history {
+  align-self: center;
+  margin-top: 8px;
+}
 .landing-road {
   margin-top: auto;
   display: grid;

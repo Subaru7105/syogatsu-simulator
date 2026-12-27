@@ -3,16 +3,19 @@ import { LookContext } from './character/look'
 import { GAME_CONFIG } from './config/gameConfig'
 import { autoDay, choose, isLastDay, resultOf, startLife, wakeUp } from './domain/life'
 import { addTask, INITIAL_PLAN, isPreset, setTaskMode } from './domain/plan'
+import { addRun, toPastRun } from './domain/history'
 import { summarizePlan } from './domain/planSummary'
 import { drawProfile, withProfile } from './domain/profile'
 import type { LifeState, Plan } from './domain/types'
+import { History } from './features/history/History'
 import { Landing } from './features/landing/Landing'
 import { Life } from './features/life/Life'
 import { Planner } from './features/planner/Planner'
 import { Result } from './features/result/Result'
+import { loadRuns, saveRuns } from './state/historyStorage'
 import { loadPlan, loadStyle, savePlan, saveStyle } from './state/planStorage'
 
-type Screen = 'landing' | 'planner' | 'life' | 'result'
+type Screen = 'landing' | 'planner' | 'life' | 'result' | 'history'
 
 const newSeed = () => Math.floor(Math.random() * 2 ** 31)
 
@@ -22,6 +25,9 @@ export function App() {
   /** 過ごし方を選ぶ前に、こまかく決めてあった予定。いつでも戻せるように取っておく */
   const [ownPlan, setOwnPlan] = useState<Plan | null>(null)
   const [style, setStyle] = useState(loadStyle)
+  const [runs, setRuns] = useState(loadRuns)
+  /** 記録の画面を閉じたときに、戻る先 */
+  const [historyFrom, setHistoryFrom] = useState<'landing' | 'result'>('landing')
   const [life, setLife] = useState<LifeState | null>(null)
   const [profile, setProfile] = useState(() => drawProfile(GAME_CONFIG, newSeed()))
   const config = useMemo(() => withProfile(GAME_CONFIG, profile), [profile])
@@ -33,6 +39,7 @@ export function App() {
 
   useEffect(() => savePlan(plan), [plan])
   useEffect(() => saveStyle(style), [style])
+  useEffect(() => saveRuns(runs), [runs])
   useEffect(() => {
     if (shown.current === page) return
     shown.current = page
@@ -49,6 +56,15 @@ export function App() {
     if (!isPreset(config, plan)) setOwnPlan(plan)
     setPlan(next)
   }
+  const finish = (state: LifeState) => {
+    const run = toPastRun(config, profile, state, Date.now())
+    setRuns((all) => addRun(all, run))
+    setScreen('result')
+  }
+  const openHistory = (from: 'landing' | 'result') => {
+    setHistoryFrom(from)
+    setScreen('history')
+  }
   const drawRandom = () => drawProfile(GAME_CONFIG, newSeed())
   const meetSomeone = () => {
     setProfile(drawRandom())
@@ -58,7 +74,14 @@ export function App() {
   return (
     <main ref={main}>
       <LookContext value={screen === 'landing' ? 'female' : profile.gender}>
-        {screen === 'landing' && <Landing days={config.days} onStart={meetSomeone} />}
+        {screen === 'landing' && <Landing days={config.days} onStart={meetSomeone} onHistory={runs.length > 0 ? () => openHistory('landing') : null} />}
+        {screen === 'history' && (
+          <History
+            runs={runs}
+            backLabel={historyFrom === 'result' ? '結果へ戻る' : 'タイトルへ戻る'}
+            onBack={() => setScreen(historyFrom)}
+          />
+        )}
         {screen === 'planner' && (
           <Planner
             config={config}
@@ -83,7 +106,7 @@ export function App() {
             state={life}
             onChoose={(id) => step((s) => choose(config, plan, s, id))}
             onAuto={() => step((s) => autoDay(config, plan, s))}
-            onNext={() => (isLastDay(config, life) ? setScreen('result') : step((s) => wakeUp(config, s)))}
+            onNext={() => (isLastDay(config, life) ? finish(life) : step((s) => wakeUp(config, s)))}
           />
         )}
         {screen === 'result' && life && (
@@ -91,12 +114,14 @@ export function App() {
             profile={profile}
             summary={summary}
             result={resultOf(config, life)}
+            log={life.log}
             onRetry={() => {
               // 「1つ変える」には、予定が1つずつ見えている必要がある
               setStyle('detail')
               setScreen('planner')
             }}
             onNewPerson={meetSomeone}
+            onHistory={() => openHistory('result')}
             onTitle={() => setScreen('landing')}
             onReset={() => {
               replacePlan(INITIAL_PLAN)
