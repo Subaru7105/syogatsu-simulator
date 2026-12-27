@@ -86,6 +86,9 @@
 }
 .scene img {
   position: absolute;
+}
+.scene-orb,
+.scene-kotatsu {
   image-rendering: pixelated;
 }
 .scene-orb {
@@ -93,14 +96,21 @@
   height: 40px;
 }
 .scene .body-character {
+  --dot: 6px;
   bottom: 0;
-  left: calc(50% - 90px);
+  left: calc(50% - 100px);
+}
+@media (min-height: 780px) {
+  .scene .body-character {
+    --dot: 9px;
+    left: calc(50% - 130px);
+  }
 }
 .scene-kotatsu {
   width: calc(var(--dot) * 24);
   height: calc(var(--dot) * 10);
   bottom: 0;
-  left: 50%;
+  left: calc(50% + 24px);
 }
 
 .life-message {
@@ -199,7 +209,7 @@
 }
 
 .night {
-  --dot: 4px;
+  --dot: 7px;
   min-height: 100svh;
   display: flex;
   flex-direction: column;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Guide, type Expression } from '../../character/Character'
+import { Guide } from '../../character/Character'
 import { formatDate, formatMinutes, formatProfile, formatYen } from '../../domain/format'
 import type { DayPlan, GameConfig, Plan, PlanSummary, Profile, TaskMode } from '../../domain/types'
 import { INITIAL_PLAN } from '../../domain/plan'
@@ -29,12 +29,12 @@ interface Props {
   onRun: () => void
 }
 
-function guideFor(summary: PlanSummary, style: PlanStyle): [Expression, string] {
-  if (summary.remainingYen < 0) return ['surprised', `${formatYen(-summary.remainingYen)}の借金になるね。精神力が下がるよ。`]
-  if (style === 'rough') return ['neutral', 'どんな5日間にする？ 当日の気分で変えてもいいよ。']
-  if (summary.timeSavingTasks.length > 0) return ['smile', '空いた時間は、ぜんぶ自分のものだよ。']
-  if (summary.skippedTasks.length > 0) return ['neutral', 'うん。やらないって決めるのも、いいと思う。']
-  return ['thinking', 'これ、誰かにお願いしてもいいんじゃない？']
+function guideFor(summary: PlanSummary, style: PlanStyle): string {
+  if (summary.remainingYen < 0) return `${formatYen(-summary.remainingYen)}の借金になるね。精神力が下がるよ。`
+  if (style === 'rough') return 'どんな5日間にする？ 当日の気分で変えてもいいよ。'
+  if (summary.timeSavingTasks.length > 0) return '空いた時間は、ぜんぶ自分のものだよ。'
+  if (summary.skippedTasks.length > 0) return 'うん。やらないって決めるのも、いいと思う。'
+  return 'これ、誰かにお願いしてもいいんじゃない？'
 }
 
 export function Planner({ config, profile, plan, ownPlan, style, summary, drawRandom, onProfile, onStyle, onReplace, onChange, onAdd, onRun }: Props) {
@@ -63,7 +63,7 @@ export function Planner({ config, profile, plan, ownPlan, style, summary, drawRa
     if (panel.current && panel.current.getBoundingClientRect().top < 0) panel.current.scrollIntoView({ block: 'start' })
   }, [selected])
 
-  const [expression, line] = guideFor(summary, style)
+  const line = guideFor(summary, style)
   const changed = Object.keys(plan).length > 0
   return (
     <div className="planner" ref={root}>
@@ -86,7 +86,7 @@ export function Planner({ config, profile, plan, ownPlan, style, summary, drawRa
 
       {style === 'rough' ? (
         <div className="rough">
-          <Guide expression={expression}>{line}</Guide>
+          <Guide>{line}</Guide>
           <RoughPlan config={config} plan={plan} ownPlan={ownPlan} summary={summary} onReplace={onReplace} />
         </div>
       ) : (
@@ -94,7 +94,7 @@ export function Planner({ config, profile, plan, ownPlan, style, summary, drawRa
           <DayTabs days={summary.days} selected={selected} onSelect={setSelected} />
 
           <div className="day-panel" id="day-panel" role="tabpanel" aria-labelledby={`tab-${day.date}`} ref={panel}>
-            <Guide expression={expression}>{line}</Guide>
+            <Guide>{line}</Guide>
             <Day
               key={day.date}
               day={day}

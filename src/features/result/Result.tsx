@@ -30,7 +30,7 @@ export function Result({ profile, summary, result, log, onRetry, onNewPerson, on
           </span>
         </h1>
         <p className="num">{formatProfile(profile)}</p>
-        <Guide expression="smile">いい時間の使い方ができたね。</Guide>
+        <Guide>いい時間の使い方ができたね。</Guide>
       </section>
 
       <section aria-labelledby="axes-title">

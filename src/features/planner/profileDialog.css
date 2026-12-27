@@ -93,3 +93,23 @@
 .profile-dialog .text-button {
   justify-self: center;
 }
+.profile-dialog .characters {
+  --dot: 3px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.profile-dialog .characters label {
+  min-height: 70px;
+  background: var(--blue-gray);
+  border-color: transparent;
+}
+.profile-dialog .characters label:has(:checked) {
+  background: var(--gold);
+  border-color: var(--ink);
+}
+/* 1マスを整数のピクセルに保つため、狭い画面では3人ずつ2段にする */
+@media (max-width: 400px) {
+  .profile-dialog .characters {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

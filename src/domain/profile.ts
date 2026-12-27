@@ -1,7 +1,7 @@
 import { pick } from './life'
 import type { GameConfig, Profile } from './types'
 
-/** 種から主人公を決める。3つは互いに無関係で、点数の計算には使わない。所持金を超えたときの借金だけが、精神力に響く */
+/** 種から主人公を決める。互いに無関係で、点数の計算には使わない。所持金を超えたときの借金だけが、精神力に響く */
 export function drawProfile({ profile }: GameConfig, seed: number): Profile {
   const between = (step: number, [min, max]: [number, number], unit = 1) =>
     min + pick(seed, step, Math.floor((max - min) / unit) + 1) * unit
@@ -9,6 +9,7 @@ export function drawProfile({ profile }: GameConfig, seed: number): Profile {
     age: between(0, profile.age),
     gender: profile.genders[pick(seed, 1, profile.genders.length)]!,
     moneyYen: between(2, profile.moneyYen, profile.moneyStepYen),
+    character: profile.characters[pick(seed, 3, profile.characters.length)]!.id,
   }
 }
 

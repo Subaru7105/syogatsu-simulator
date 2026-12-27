@@ -2,15 +2,15 @@
 
 ## 0. Current direction (2026-12-27, takes precedence)
 
-The detailed half-body style described below looked frightening in the app and was replaced at the user's request with a **coarse chibi sprite**. Where this section conflicts with sections 1–4, follow this section.
+Six small characters the user approved. Where this section conflicts with sections 1–4, follow this section.
 
-- 20×31 native pixels: a compact, upright silhouette (the first 28×33 version looked too wide), with the head taking up more than half of the height
-- Flat colors and stepped edges; no dithering, gradients, or individual hair strands
-- Tall two-pixel-wide eyes in three color steps; no nose, and no mouth in the neutral expression
-- Keep the character's identity: long dark hair with blue highlights, blue-green eyes, charcoal coat, burgundy scarf
-- The images the user supplied are style references only. Do not copy that character (pale hair in side tails, red eyes, black-and-gold outfit) and do not ship the images
-- A male protagonist uses the same coat, scarf and eyes with short hair and trousers; expressions are shared
-- Enlarge by whole multiples only; the background sun uses the same dot size
+- 16×20 cells, at most 12 colors each, drawn cell by cell in `scripts/characters.mjs` and exported with `npm run art`
+- One-cell dark outline (`#16161c`), light from the upper left, a base and a shadow color per part
+- Simple faces: small dot eyes, a hint of a mouth, blush. No detailed eyes or realistic proportions; earlier detailed versions were rejected as frightening (`怖い`, `不気味`)
+- Tell characters apart by hair silhouette and the New Year item they hold: bob / mandarin, long / tea, spiky / kagami mochi, ponytail / cat, bun / otoshidama, side part and glasses / soba
+- Looks are not tied to gender or age. One is drawn at random and any can be chosen
+- One expression each; tiredness, debt and mood are told by text and gauges
+- Enlarge by whole multiples only. Do not imitate existing characters
 
 ## 1. Overall direction (original brief)
 

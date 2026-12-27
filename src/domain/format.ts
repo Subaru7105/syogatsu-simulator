@@ -19,7 +19,7 @@ export const formatYen = (yen: number) => `¥${yen.toLocaleString('ja-JP')}`
 
 export const GENDER_LABELS: Record<Gender, string> = { female: '女性', male: '男性' }
 
-export const formatProfile = (p: Profile) => `${p.age}歳・${GENDER_LABELS[p.gender]}・所持金${formatYen(p.moneyYen)}`
+export const formatProfile = (p: Omit<Profile, 'character'>) => `${p.age}歳・${GENDER_LABELS[p.gender]}・所持金${formatYen(p.moneyYen)}`
 
 /** 増減。0は「±0」 */
 export const formatDelta = (value: number) => (value === 0 ? '±0' : value > 0 ? `+${value}` : `−${-value}`)

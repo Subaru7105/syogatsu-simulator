@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { LookContext } from './character/look'
+import { CharacterContext, TITLE_CHARACTER } from './character/look'
 import { GAME_CONFIG } from './config/gameConfig'
 import { autoDay, choose, isLastDay, resultOf, startLife, wakeUp } from './domain/life'
 import { addTask, INITIAL_PLAN, isPreset, setTaskMode } from './domain/plan'
@@ -73,7 +73,7 @@ export function App() {
 
   return (
     <main ref={main}>
-      <LookContext value={screen === 'landing' ? 'female' : profile.gender}>
+      <CharacterContext value={screen === 'landing' ? TITLE_CHARACTER : profile.character}>
         {screen === 'landing' && <Landing days={config.days} onStart={meetSomeone} onHistory={runs.length > 0 ? () => openHistory('landing') : null} />}
         {screen === 'history' && (
           <History
@@ -129,7 +129,7 @@ export function App() {
             }}
           />
         )}
-      </LookContext>
+      </CharacterContext>
     </main>
   )
 }

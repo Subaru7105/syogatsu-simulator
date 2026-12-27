@@ -41,7 +41,7 @@ describe('ざっくり決める過ごし方', () => {
 describe('これまでの記録', () => {
   const who = { age: 30, gender: 'female', moneyYen: 18_000 } as const
   const state = wholeLife({}, 1)
-  const run = toPastRun(C, who, state, 1_000)
+  const run = toPastRun(C, { ...who, character: 'bob' }, state, 1_000)
   it('点数と、いつ何をしたかが残り、保存して読み直しても同じ', () => {
     expect(run.overallScore).toBe(resultOf(C, state).overallScore)
     expect(run.nights.map((n) => n.date)).toEqual(C.days.map((d) => d.date))
@@ -66,7 +66,7 @@ describe('これまでの記録', () => {
 })
 
 describe('借金', () => {
-  const poor = withProfile(C, { age: 30, gender: 'female', moneyYen: 1_500 })
+  const poor = withProfile(C, { age: 30, gender: 'female', moneyYen: 1_500, character: 'bob' })
   const shopping = (config: GameConfig, s: LifeState) => choicesFor(config, { cleaning: 'skip' }, s).find((c) => c.kind === 'plan')!
   it('新しく借りた分だけ、精神力が余計に下がる', () => {
     expect(shopping(C, at())).toMatchObject({ id: 'shopping', debtYen: 0, spirit: -10 })
@@ -87,7 +87,7 @@ describe('借金', () => {
     expect(night(C.budgetYen + 1)).toEqual({ stamina: 85, spirit: 50 })
   })
   it('所持金¥0で、いちばんお金のかかる過ごし方でも、5日間を最後まで暮らせる', () => {
-    const least = withProfile(C, { age: 30, gender: 'female', moneyYen: C.profile.limits.moneyYen[0] })
+    const least = withProfile(C, { age: 30, gender: 'female', moneyYen: C.profile.limits.moneyYen[0], character: 'bob' })
     for (let seed = 0; seed < 20; seed++) expect(wholeLife(buyAll, seed, least).records).toHaveLength(5)
   })
 })
@@ -109,9 +109,16 @@ describe('主人公', () => {
     expect(Math.abs(mean(f!.map((p) => p.age)) - mean(m!.map((p) => p.age)))).toBeLessThan(1)
     expect(Math.abs(mean(f!.map((p) => p.moneyYen)) - mean(m!.map((p) => p.moneyYen)))).toBeLessThan(1500)
   })
+  it('6人のキャラクターが、性別に関係なくほぼ同じ割合で出る', () => {
+    for (const gender of C.profile.genders)
+      for (const { id } of C.profile.characters) {
+        const share = people.filter((p) => p.gender === gender && p.character === id).length / people.length
+        expect(Math.abs(share - 1 / 12), `${gender} ${id}`).toBeLessThan(0.02)
+      }
+  })
   it('年齢で予定外の出来事が変わり、点数は変わらない', () => {
     const lives = [18, 25, 26, 32, 33, 99].map((age) => {
-      const config = withProfile(C, { age, gender: 'female', moneyYen: C.budgetYen })
+      const config = withProfile(C, { age, gender: 'female', moneyYen: C.budgetYen, character: 'bob' })
       const events = config.activities.filter((a) => a.kind === 'unplanned').map((a) => a.title)
       const scores = Array.from({ length: 20 }, (_, seed) => resultOf(config, wholeLife({}, seed, config)).overallScore)
       return { events, scores }
@@ -122,7 +129,7 @@ describe('主人公', () => {
     for (const l of lives) expect(l.scores).toEqual(lives[0]!.scores)
   })
   it('性別で予定外の出来事が変わり、点数は変わらない', () => {
-    const [f, m] = (['female', 'male'] as const).map((gender) => withProfile(C, { age: 30, gender, moneyYen: C.budgetYen }))
+    const [f, m] = (['female', 'male'] as const).map((gender) => withProfile(C, { age: 30, gender, moneyYen: C.budgetYen, character: 'bob' }))
     const events = (c: GameConfig) => c.activities.filter((a) => a.kind === 'unplanned').map((a) => a.title)
     expect(events(f!).filter((t) => !events(m!).includes(t))).toHaveLength(3)
     for (let seed = 0; seed < 20; seed++) {
@@ -132,7 +139,7 @@ describe('主人公', () => {
     expect(C.activities.filter((a) => a.byAge && a.byGender)).toEqual([])
   })
   it('借金をしない範囲なら、所持金が違っても点数は同じ', () => {
-    const rich = withProfile(C, { age: 20, gender: 'male', moneyYen: 40_000 })
+    const rich = withProfile(C, { age: 20, gender: 'male', moneyYen: 40_000, character: 'bob' })
     expect(summarizePlan(rich, {}).remainingYen).toBe(26_000)
     expect(resultOf(rich, wholeLife({}, 1, rich)).overallScore).toBe(resultOf(C, wholeLife({}, 1)).overallScore)
   })

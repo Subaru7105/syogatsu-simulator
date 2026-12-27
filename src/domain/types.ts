@@ -186,19 +186,22 @@ export interface PlanPreset {
 }
 
 export type Gender = 'female' | 'male'
+export type CharacterId = 'bob' | 'long' | 'spiky' | 'pony' | 'buns' | 'glasses'
 
 /** 開始のたびにランダムで決まる、主人公の条件 */
 export interface Profile {
   age: number
   gender: Gender
   moneyYen: number
+  /** 見た目だけに使う。年齢や性別とは結びつけない */
+  character: CharacterId
 }
 
 /** 遊び終えた1回分。あとから振り返るために、題名も当時のまま残す */
 export interface PastRun {
   /** 遊び終えた日時(ミリ秒)。1回ごとの目印も兼ねる */
   endedAt: number
-  profile: Profile
+  profile: Omit<Profile, 'character'>
   overallScore: number
   axisScores: Record<Axis, number>
   spentYen: number
@@ -216,6 +219,7 @@ export interface GameConfig {
   budgetYen: number
   profile: {
     genders: Gender[]
+    characters: { id: CharacterId; name: string }[]
     /** 最小と最大。どちらも含む */
     age: [number, number]
     moneyYen: [number, number]

@@ -6,8 +6,9 @@ export const MAX_RUNS = 20
 
 export function toPastRun(config: GameConfig, profile: Profile, state: LifeState, endedAt: number): PastRun {
   const { overallScore, axisScores, spentYen } = resultOf(config, state)
+  const { age, gender, moneyYen } = profile
   const nights = state.records.map(({ date, sleptAt }) => ({ date, sleptAt }))
-  return { endedAt, profile, overallScore, axisScores, spentYen, log: state.log, nights }
+  return { endedAt, profile: { age, gender, moneyYen }, overallScore, axisScores, spentYen, log: state.log, nights }
 }
 
 /** 新しい順に並べて足す */

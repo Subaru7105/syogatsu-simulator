@@ -63,7 +63,7 @@ for (const [screen, use] of Object.entries(SCREENS)) {
 
     test('年齢・性別・所持金はランダムに決まり、再挑戦では同じ人、別の人も選べる', async ({ page }) => {
       const person = /^[23]\d歳・(女性|男性)・所持金¥[\d,]+$/
-      // 選ばれる人を固定する。0.42は女性、0.2は男性
+      // 選ばれる人を固定する。0.42は女性で丸いボブ、0.85は男性でおだんご
       const meet = (n: number) => page.evaluate((v) => void (Math.random = () => v), n)
       await start(page)
       await expect(profile(page)).toHaveText(person)
@@ -77,7 +77,7 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await expect(profile(page)).toHaveText(first)
       await begin(page)
       await autoLife(page)
-      await meet(0.2)
+      await meet(0.85)
       await page.getByRole('button', { name: '別の人で遊ぶ' }).click()
       await expect(profile(page)).toHaveText(person)
       await expect(profile(page)).not.toHaveText(first)
@@ -88,8 +88,8 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await begin(page)
       await expect(look).toBeVisible()
       expect(await look.getAttribute('src')).not.toBe(firstLook)
-      // 21歳なので、「急に模様替えしたい」の代わりに若い人の出来事が出る
-      await expect(choices(page).filter({ hasText: '予定外' })).toContainText('棚を自作してみる')
+      // 21歳なので、「実家の片づけを手伝う」の代わりに若い人の出来事が出る
+      await expect(choices(page).filter({ hasText: '予定外' })).toContainText('祖父母の家の大そうじを手伝う')
       await page.screenshot({ path: `test-results/shots/${screen}-male-life.png` })
     })
 
@@ -114,6 +114,10 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await expect(age).toBeFocused()
       await age.fill('58')
       await dialog.getByRole('radio', { name: '男性' }).check()
+      // 見た目は性別に関係なく、6人から選べる
+      await expect(dialog.getByRole('group', { name: 'キャラクター' }).getByRole('radio')).toHaveCount(6)
+      await dialog.getByRole('radio', { name: 'ロングヘア' }).check()
+      const chosen = await dialog.getByRole('group', { name: 'キャラクター' }).locator('label:has(:checked) img').getAttribute('src')
       await money.fill('')
       await save.click()
       await expect(money).toBeFocused()
@@ -125,6 +129,7 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await expect(profile(page)).toHaveText('58歳・男性・所持金¥3,000')
       await expect(open).toBeFocused()
       await expect(totals(page)).toContainText('借金¥11,000')
+      await expect(page.locator('.avatar img')).toHaveAttribute('src', chosen!)
 
       await open.click()
       await dialog.getByRole('button', { name: 'ランダムで決め直す' }).click()

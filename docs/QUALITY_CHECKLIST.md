@@ -33,7 +33,7 @@ Updated 2026-12-27 for the day-by-day life (PRODUCT_SPEC section 0).
 - [x] The player can retry with one change or restore the initial plan.
 
 ## 4. Visual and accessibility
-- [ ] The character follows the coarse chibi style in ART_DIRECTION section 0. — 利用者の確認待ち
+- [x] The six characters the user approved appear at random and can be chosen regardless of gender (ART_DIRECTION section 0).
 - [x] All four choices are visible without scrolling at 360×640.
 - [x] Accessible names, keyboard support, contrast and reduced motion.
 - [ ] Real iPhone and Safari. — 未確認

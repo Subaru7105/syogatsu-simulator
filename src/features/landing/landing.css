@@ -39,8 +39,9 @@
 .landing .body-character {
   position: absolute;
   left: 50%;
+  --dot: 13px;
   bottom: 0;
-  margin-left: calc(var(--dot) * -10);
+  transform: translateX(-50%);
 }
 .landing-copy {
   padding: 18px 20px 24px;
@@ -113,12 +114,18 @@
   font-weight: 700;
 }
 @media (max-height: 830px) {
+  .landing .body-character {
+    --dot: 11px;
+  }
   .landing-art {
     --dot: 8px;
     height: 36svh;
   }
 }
 @media (max-height: 740px) {
+  .landing .body-character {
+    --dot: 8px;
+  }
   .landing-art {
     --dot: 6px;
     height: 200px;
@@ -129,6 +136,9 @@
 }
 /* 横向きは、左に言葉、右に絵 */
 @media (max-height: 480px) and (min-width: 600px) {
+  .landing .body-character {
+    --dot: 13px;
+  }
   main:has(.landing) {
     max-width: 900px;
   }

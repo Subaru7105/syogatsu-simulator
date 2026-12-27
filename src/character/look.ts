@@ -1,5 +1,8 @@
 import { createContext } from 'react'
-import type { Gender } from '../domain/types'
+import type { CharacterId } from '../domain/types'
 
-/** 画面に出すキャラクターの見た目。主人公の性別に合わせる */
-export const LookContext = createContext<Gender>('female')
+/** 主人公が決まる前の、タイトル画面のキャラクター */
+export const TITLE_CHARACTER: CharacterId = 'bob'
+
+/** 画面に出すキャラクター。主人公に合わせる */
+export const CharacterContext = createContext<CharacterId>(TITLE_CHARACTER)

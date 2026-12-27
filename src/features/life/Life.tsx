@@ -1,8 +1,7 @@
-import { useState } from 'react'
 import kotatsu from '../../character/assets/kotatsu.png'
 import moon from '../../character/assets/moon.png'
 import sun from '../../character/assets/sun-small.png'
-import { Body, type BodyExpression } from '../../character/Character'
+import { Body } from '../../character/Character'
 import { AXIS_LABELS, formatClock, formatDate, formatDelta, formatMinutes, formatYen, KIND_LABELS } from '../../domain/format'
 import { choicesFor, isGloomy, isLastDay, isTired, remainingTasks } from '../../domain/life'
 import { AXES, type Choice, type GameConfig, type LifeState, type Plan } from '../../domain/types'
@@ -25,15 +24,11 @@ export function Life(props: Props) {
 
 function Day({ config, plan, state, onChoose, onAuto }: Props) {
   const { clock, ticking } = useTickingClock(state.clock)
-  const [lastKind, setLastKind] = useState<Choice['kind'] | null>(null)
   const day = config.days[state.dayIndex]!
   const tired = isTired(config, state)
   const gloomy = isGloomy(config, state)
   const left = remainingTasks(config, plan, state)
   const budget = config.budgetYen - state.spentYen
-
-  const expression: BodyExpression =
-    tired || gloomy ? 'tired' : lastKind === 'unplanned' ? 'surprised' : lastKind === null || lastKind === 'plan' ? 'neutral' : 'smile'
 
   return (
     <div className="life">
@@ -51,7 +46,7 @@ function Day({ config, plan, state, onChoose, onAuto }: Props) {
         </p>
       </header>
 
-      <Scene config={config} clock={clock} expression={expression} />
+      <Scene config={config} clock={clock} />
 
       <div className="life-message" aria-live="polite">
         <p>{state.message}</p>
@@ -67,10 +62,7 @@ function Day({ config, plan, state, onChoose, onAuto }: Props) {
               choice={c}
               start={state.clock}
               disabled={ticking || c.blocked !== null}
-              onClick={() => {
-                setLastKind(c.kind)
-                onChoose(c.id)
-              }}
+              onClick={() => onChoose(c.id)}
             />
           </li>
         ))}
@@ -99,7 +91,7 @@ function GaugeBar({ label, value, low }: { label: string; value: number; low: bo
 }
 
 /** 空の色と、太陽・月の位置で時間を見せる */
-function Scene({ config, clock, expression }: { config: GameConfig; clock: number; expression: BodyExpression }) {
+function Scene({ config, clock }: { config: GameConfig; clock: number }) {
   const hour = clock / 60
   const sky = hour < 10 ? 'morning' : hour < 16 ? 'day' : hour < 18 ? 'evening' : 'night'
   const [from, to] = sky === 'night' ? [18 * 60, config.life.fallAsleepAt] : [config.life.wakeAt, 18 * 60]
@@ -108,7 +100,7 @@ function Scene({ config, clock, expression }: { config: GameConfig; clock: numbe
   return (
     <div className={`scene is-${sky}`} aria-hidden="true">
       <img className="scene-orb" src={sky === 'night' ? moon : sun} alt="" style={{ left: `${6 + progress * 78}%`, top: `${46 - rise * 38}%` }} />
-      <Body expression={expression} />
+      <Body />
       <img className="scene-kotatsu" src={kotatsu} width={24} height={10} alt="" />
     </div>
   )
@@ -157,7 +149,7 @@ function Night({ config, state, onNext }: Props) {
   const today = state.log.filter((l) => l.date === day.date)
   return (
     <div className="night">
-      <Body expression="sleep" />
+      <Body />
       <h1 tabIndex={-1}>{state.dayIndex + 1}日目、おしまい</h1>
       <p>{state.message}</p>
       <ol className="night-log num">

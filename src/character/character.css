@@ -1,19 +1,18 @@
-.body-character,
-.avatar {
-  image-rendering: pixelated;
-  display: block;
-}
 .body-character {
-  width: calc(var(--dot) * 20);
-  height: calc(var(--dot) * 31);
+  display: block;
+  width: calc(var(--dot) * 16);
+  height: calc(var(--dot) * 20);
+  image-rendering: pixelated;
 }
 .avatar {
+  --dot: 3px;
+  display: grid;
+  place-items: center;
   width: 66px;
   height: 66px;
   flex: none;
   background: var(--blue-gray);
-  /* borderだと絵が端数で縮むので、外側の影で枠を描く */
-  box-shadow: 0 0 0 2px var(--ink);
+  border: 2px solid var(--ink);
 }
 .guide {
   display: flex;

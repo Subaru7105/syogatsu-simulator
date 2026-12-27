@@ -14,7 +14,7 @@ export function Landing({ days, onStart, onHistory }: { days: DayDefinition[]; o
 
       <div className="landing-art">
         <img className="landing-sun" src={sun} width={32} height={32} alt="" />
-        <Body expression="neutral" alt="マフラーを巻いた、長い黒髪のちびキャラの案内役" />
+        <Body alt="赤いはんてんを着て、大きなみかんを抱えた子" />
       </div>
 
       <div className="landing-copy">
