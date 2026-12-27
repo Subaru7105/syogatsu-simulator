@@ -87,6 +87,9 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await expect(dialog.getByRole('searchbox')).not.toBeFocused()
       await dialog.getByRole('searchbox').fill('宇宙旅行')
       await expect(dialog.getByText('「宇宙旅行」は、まだ一覧にありません。')).toBeVisible()
+      const request = dialog.getByRole('link', { name: /開発者にリクエスト/ })
+      await expect(request).toBeInViewport()
+      await expect(request).toHaveAttribute('href', /^https:\/\/docs\.google\.com\/forms\/.+\/viewform$/)
       // ブラウザ標準の動きで、1回目のEscは検索の文字を消し、2回目で閉じる
       await page.keyboard.press('Escape')
       await expect(dialog.getByRole('searchbox')).toHaveValue('')
