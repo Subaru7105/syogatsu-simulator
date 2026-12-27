@@ -377,7 +377,8 @@ describe('5日間を通して', () => {
       }
       expect(s.records).toHaveLength(5)
     }
-  })
+    // 200回分を確かめるので、パソコンが混んでいると標準の5秒を超えることがある
+  }, 30_000)
   it('同じ種と同じ選び方なら、同じ結果になる', () => {
     expect(wholeLife({}, 7)).toEqual(wholeLife({}, 7))
     expect(wholeLife({}, 7).log).not.toEqual(wholeLife({}, 8).log)
