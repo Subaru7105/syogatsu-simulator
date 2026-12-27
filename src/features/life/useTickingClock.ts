@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-const DURATION_MS = 600
+const DURATION_MS = 350
 
 /**
  * 時計の針を、前の時刻から今の時刻まで進めて見せる。

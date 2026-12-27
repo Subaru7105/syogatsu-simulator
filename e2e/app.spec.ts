@@ -133,6 +133,8 @@ for (const [screen, use] of Object.entries(SCREENS)) {
         await expect(preview).toBeInViewport({ ratio: 1 })
       }
       await expect(presets.getByRole('radio', { checked: true })).toHaveCount(0)
+      // 項目を開いていても、すぐ保存できる(背の低い横向きを除く)
+      if (screen !== 'landscape') await expect(save).toBeInViewport({ ratio: 1 })
       await page.screenshot({ path: `test-results/shots/${screen}-avatar-detail.png` })
       const custom = await preview.getAttribute('src')
       await page.evaluate(() => void (Math.random = () => 0.85))
@@ -333,6 +335,60 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await expect(page.locator('.history summary').nth(1)).toContainText('12/28から9日間・')
     })
 
+    test('スマホの「戻る」ではゲームの外へ出ず、計画も途中の回も失わない', async ({ page }) => {
+      await page.goto('about:blank')
+      await start(page)
+      const who = (await profile(page).textContent())!
+      await page.evaluate(() => void (Math.random = () => 0.85))
+      await page.goBack()
+      // 計画の途中なら、同じ人の計画に戻れる
+      await page.getByRole('button', { name: '正月休みをシミュレーション' }).click()
+      await expect(profile(page)).toHaveText(who)
+      await page.getByRole('button', { name: 'タイトルへ戻る' }).click()
+      await page.getByRole('button', { name: '正月休みをシミュレーション' }).click()
+      await expect(profile(page)).toHaveText(who)
+      await begin(page)
+      await choices(page).first().click()
+      await expect(clock(page)).toHaveText('14:00')
+      await page.goBack()
+      await page.getByRole('button', { name: '続きから（1日目 14:00）' }).click()
+      await autoLife(page)
+      // 結果から開いた記録では、結果に戻る。もう一度でタイトル
+      await page.getByRole('button', { name: 'これまでの記録を見る' }).click()
+      await expect(page.getByRole('heading', { name: 'これまでの記録' })).toBeVisible()
+      await page.goBack()
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('満足度')
+      await page.goBack()
+      await expect(page.getByRole('button', { name: '正月休みをシミュレーション' })).toBeVisible()
+    })
+
+    test('選んでも選択肢の位置が動かず、次へ進むボタンはスクロールせずに押せる', async ({ page }) => {
+      // 所持金¥9,000の人。疲れと借金の注意が出る
+      await page.addInitScript(() => (Math.random = () => 0.1))
+      await start(page)
+      await begin(page)
+      const top = () => choices(page).first().evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY))
+      const first = await top()
+      let warned = 0
+      for (let day = 1; day <= 3; day++) {
+        expect(await top()).toBe(first)
+        // 3日目の途中で借金になり、注意が出る
+        if (day < 3) await autoDay(page)
+        for (let i = 0; i < 20 && (await choices(page).count()) > 0; i++) {
+          const before = await clock(page).getAttribute('aria-label')
+          await page.locator('.choice[aria-disabled="false"]').first().click()
+          await expect.poll(async () => (await choices(page).count()) === 0 || (await clock(page).getAttribute('aria-label')) !== before).toBe(true)
+          if ((await choices(page).count()) === 0) break
+          expect(await top()).toBe(first)
+          warned += await page.locator('.life-warnings p').count()
+        }
+        const next = page.getByRole('button', { name: `${day + 1}日目の朝へ` })
+        await expect(next).toBeInViewport({ ratio: 1 })
+        await next.click()
+      }
+      expect(warned).toBeGreaterThan(0)
+    })
+
     test('途中で中断すると続きから遊べ、終了すると残らない', async ({ page }) => {
       const resume = page.getByRole('button', { name: /^続きから/ })
       const leave = page.getByRole('button', { name: '中断・終了' })
@@ -402,7 +458,7 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       // ここまでで¥8,500。初詣の¥1,500で足りなくなる
       await expect(choices(page).first()).toContainText('借金になる')
       await choices(page).first().click()
-      await expect(page.getByText('借金中：寝ても精神力が戻りにくい')).toBeVisible()
+      await expect(page.getByText('借金中：精神力が戻りにくい')).toBeVisible()
       await expect(page.locator('.life-money')).toHaveText('借金 ¥1,000')
       await expect(choices(page).last()).toHaveAttribute('aria-disabled', 'false')
       await page.screenshot({ path: `test-results/shots/${screen}-debt-life.png` })

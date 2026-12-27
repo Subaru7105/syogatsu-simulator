@@ -22,6 +22,8 @@ Updated 2026-12-27 for the day-by-day life (PRODUCT_SPEC section 0).
 - [x] A choice advances the clock by the time shown and changes stamina, spirit and money as shown.
 - [x] Low stamina lengthens actions; low spirit raises stamina cost; unaffordable actions show the reason.
 - [x] Sleep is offered from 21:00 and staying up from 23:00; staying up reduces recovery and delays waking.
+- [x] Choices never move vertically during a day; the button to the next morning is visible without scrolling.
+- [x] The browser's back action returns to the title and keeps the plan or the unfinished run.
 - [x] A double tap does not trigger the next choice by accident.
 - [x] The rest of a day can be played automatically.
 - [x] A run can be paused and resumed unchanged, also after a reload, or quit without a record; a broken save is ignored.

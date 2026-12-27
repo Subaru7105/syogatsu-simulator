@@ -91,11 +91,16 @@
   font-weight: 700;
 }
 
+/* 高さは画面の大きさだけで決める。中身に合わせて伸び縮みすると、選択肢の位置が毎回変わる */
+.life-view {
+  position: relative;
+  flex: none;
+  height: clamp(136px, 100svh - 504px, 240px);
+}
 .scene {
   --dot: 4px;
   position: relative;
-  flex: 1 0 136px;
-  max-height: 240px;
+  height: 100%;
   overflow: hidden;
   background: #cfe3ee;
   border-bottom: 12px solid #b98552;
@@ -139,14 +144,33 @@
   left: calc(50% + 24px);
 }
 
-.life-message {
-  padding: 8px 16px 0;
-  font-weight: 700;
-  min-height: 34px;
+.life-warnings {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  max-width: calc(50% - 8px);
+  display: grid;
+  gap: 4px;
+  justify-items: end;
 }
-.life-warning {
+.life-warnings p {
+  padding: 1px 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
   color: var(--wine);
-  font-size: 0.8125rem;
+  background: var(--ivory);
+}
+/* 2行の言葉が来ても高さが変わらないよう、初めから2行分を取る */
+.life-message {
+  display: grid;
+  align-content: center;
+  height: 46px;
+  margin-top: 4px;
+  padding: 0 16px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
 .choice-meta strong {
   color: var(--wine);
@@ -154,7 +178,7 @@
 .choices {
   display: grid;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 4px 16px 8px;
 }
 .choice {
   width: 100%;
@@ -184,7 +208,7 @@
 }
 .choice-kind {
   padding: 1px 6px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   background: var(--blue-gray);
 }
@@ -209,6 +233,7 @@
   white-space: nowrap;
 }
 .choice-time small {
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .choice-meta {
@@ -291,9 +316,16 @@
   color: #f0d196;
   font-size: 0.875rem;
 }
+/* その日の記録が長くても、次へ進むボタンはいつも見えている */
 .night .primary {
+  position: sticky;
+  bottom: calc(14px + env(safe-area-inset-bottom));
   width: 100%;
   max-width: 360px;
+  flex: none;
+  box-shadow:
+    0 5px 0 var(--ink),
+    0 5px 0 12px #2f3252;
 }
 
 /* 横向きは、左に場面、右に選択肢 */
@@ -319,13 +351,12 @@
   .life-money {
     grid-column: auto;
   }
-  .scene {
-    max-height: none;
+  .life-view {
+    height: auto;
     grid-area: 2 / 1;
   }
   .life-message {
     grid-area: 3 / 1;
-    padding-bottom: 8px;
   }
   .choices {
     grid-area: 2 / 2;

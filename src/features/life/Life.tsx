@@ -52,14 +52,19 @@ function Day({ config, plan, state, onChoose, onAuto, onPause, onQuit }: Props) 
         </p>
       </header>
 
-      <Scene config={config} clock={clock} />
-
-      <div className="life-message" aria-live="polite">
-        <p>{state.message}</p>
-        {tired && <p className="life-warning">へとへと：行動に時間がかかる</p>}
-        {gloomy && <p className="life-warning">気が重い：体力を余分に使う</p>}
-        {budget < 0 && <p className="life-warning">借金中：寝ても精神力が戻りにくい</p>}
+      {/* 注意は場面に重ねる。間に挟むと、出るたびに選択肢が下へずれて押し間違える */}
+      <div className="life-view">
+        <Scene config={config} clock={clock} />
+        <div className="life-warnings" aria-live="polite">
+          {tired && <p>へとへと：時間がかかる</p>}
+          {gloomy && <p>気が重い：体力を余分に使う</p>}
+          {budget < 0 && <p>借金中：精神力が戻りにくい</p>}
+        </div>
       </div>
+
+      <p className="life-message" aria-live="polite">
+        {state.message}
+      </p>
 
       <ul className="choices" aria-label="何をする？">
         {choicesFor(config, plan, state).map((c, i) => (

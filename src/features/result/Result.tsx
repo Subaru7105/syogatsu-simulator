@@ -57,6 +57,29 @@ export function Result({ profile, summary, result, log, onRetry, onNewPerson, on
         </ul>
       </section>
 
+      <section className="result-actions" aria-label="もう一度試す">
+        {idea && (
+          <p>
+            たとえば「{idea.task.title}」の時間を買うと、{formatMinutes(idea.minutes)}空きます。
+          </p>
+        )}
+        <button type="button" className="primary" onClick={onRetry}>
+          1つ変えて再挑戦
+        </button>
+        <button type="button" className="text-button" onClick={onNewPerson}>
+          別の人で遊ぶ
+        </button>
+        <button type="button" className="text-button" onClick={onReset}>
+          初期プランに戻す
+        </button>
+        <button type="button" className="text-button" onClick={onHistory}>
+          これまでの記録を見る
+        </button>
+        <button type="button" className="text-button" onClick={onTitle}>
+          タイトルへ戻る
+        </button>
+      </section>
+
       <section className="result-resource" aria-labelledby="resource-title">
         <h2 id="resource-title">使った時間とお金</h2>
         <dl className="result-resources num">
@@ -142,28 +165,6 @@ export function Result({ profile, summary, result, log, onRetry, onNewPerson, on
         <Timeline log={log} nights={result.records} />
       </section>
 
-      <section className="result-actions" aria-label="もう一度試す">
-        {idea && (
-          <p>
-            たとえば「{idea.task.title}」の時間を買うと、{formatMinutes(idea.minutes)}空きます。
-          </p>
-        )}
-        <button type="button" className="primary" onClick={onRetry}>
-          1つ変えて再挑戦
-        </button>
-        <button type="button" className="text-button" onClick={onNewPerson}>
-          別の人で遊ぶ
-        </button>
-        <button type="button" className="text-button" onClick={onReset}>
-          初期プランに戻す
-        </button>
-        <button type="button" className="text-button" onClick={onHistory}>
-          これまでの記録を見る
-        </button>
-        <button type="button" className="text-button" onClick={onTitle}>
-          タイトルへ戻る
-        </button>
-      </section>
       <p className="result-note">点数と費用はゲーム内の目安です。実際の幸福度や料金を示すものではありません。</p>
     </div>
   )

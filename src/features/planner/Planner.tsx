@@ -30,6 +30,7 @@ interface Props {
   onStyle: (style: PlanStyle) => void
   onReplace: (plan: Plan) => void
   onRun: () => void
+  onTitle: () => void
 }
 
 function guideFor(summary: PlanSummary, style: PlanStyle): string {
@@ -40,7 +41,7 @@ function guideFor(summary: PlanSummary, style: PlanStyle): string {
   return 'これ、誰かにお願いしてもいいんじゃない？'
 }
 
-export function Planner({ config, profile, period, plan, ownPlan, style, summary, drawRandom, onProfile, onPeriod, onStyle, onReplace, onChange, onAdd, onRun }: Props) {
+export function Planner({ config, profile, period, plan, ownPlan, style, summary, drawRandom, onProfile, onPeriod, onStyle, onReplace, onChange, onAdd, onRun, onTitle }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const [date, setDate] = useState(period.from)
@@ -154,6 +155,9 @@ export function Planner({ config, profile, period, plan, ownPlan, style, summary
         />
       )}
 
+      <button type="button" className="text-button planner-title" onClick={onTitle}>
+        タイトルへ戻る
+      </button>
       <PlanTotals config={config} summary={summary} onRun={onRun} />
     </div>
   )

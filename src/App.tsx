@@ -34,6 +34,8 @@ export function App() {
   const [life, setLife] = useState<LifeState | null>(null)
   /** 中断している1回分。暮らしている間は空にする */
   const [paused, setPaused] = useState<SavedRun | null>(loadSavedRun)
+  /** 計画の途中でタイトルへ戻ったか。次も、同じ人の計画から続ける */
+  const [planning, setPlanning] = useState(false)
   const [profile, setProfile] = useState(() => drawProfile(GAME_CONFIG, newSeed()))
   const config = useMemo(() => withProfile(withPeriod(GAME_CONFIG, period), profile), [period, profile])
   const summary = useMemo(() => summarizePlan(config, plan), [config, plan])
@@ -58,6 +60,7 @@ export function App() {
   const step = (next: (state: LifeState) => LifeState) => setLife((state) => state && next(state))
   const begin = () => {
     setPaused(null)
+    setPlanning(false)
     setLife(startLife(config, newSeed()))
     setScreen('life')
   }
@@ -91,6 +94,29 @@ export function App() {
     setProfile(drawRandom())
     setScreen('planner')
   }
+  const backToTitle = () => {
+    setPlanning(screen === 'planner')
+    setScreen('landing')
+  }
+
+  // スマホの「戻る」で、ゲームの外へ出てしまわないようにする。タイトル以外では履歴を1つ足しておく
+  useEffect(() => {
+    if (screen !== 'landing' && !history.state?.playing) history.pushState({ playing: true }, '')
+    else if (screen === 'landing' && history.state?.playing) history.replaceState(null, '')
+  }, [screen])
+  useEffect(() => {
+    const onBack = () => {
+      if (history.state?.playing || screen === 'landing') return
+      if (screen === 'life') leave(true)
+      else if (screen === 'history' && historyFrom === 'result') {
+        // 記録を閉じて、結果に戻るだけなので、次の「戻る」の分を足し直す
+        history.pushState({ playing: true }, '')
+        setScreen('result')
+      } else backToTitle()
+    }
+    addEventListener('popstate', onBack)
+    return () => removeEventListener('popstate', onBack)
+  })
 
   return (
     <main ref={main}>
@@ -100,7 +126,7 @@ export function App() {
             days={config.days}
             paused={paused?.life ?? null}
             onResume={() => paused && resume(paused)}
-            onStart={meetSomeone}
+            onStart={planning ? () => setScreen('planner') : meetSomeone}
             onHistory={runs.length > 0 ? () => openHistory('landing') : null}
           />
         )}
@@ -128,6 +154,7 @@ export function App() {
             onAdd={(id, day) => setPlan((p) => addTask(config, p, id, day))}
             onChange={(id, mode) => setPlan((p) => setTaskMode(config, p, id, mode))}
             onRun={begin}
+            onTitle={backToTitle}
           />
         )}
         {screen === 'life' && life && (
@@ -155,7 +182,7 @@ export function App() {
             }}
             onNewPerson={meetSomeone}
             onHistory={() => openHistory('result')}
-            onTitle={() => setScreen('landing')}
+            onTitle={backToTitle}
             onReset={() => {
               replacePlan(INITIAL_PLAN)
               setScreen('planner')
