@@ -14,12 +14,12 @@ export function toPastRun(config: GameConfig, profile: Profile, state: LifeState
 /** 新しい順に並べて足す */
 export const addRun = (runs: PastRun[], run: PastRun): PastRun[] => [run, ...runs].slice(0, MAX_RUNS)
 
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
-const isNumber = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
+export const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
+export const isNumber = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
 const KINDS: LogEntry['kind'][] = ['plan', 'rest', 'favorite', 'unplanned', 'late', 'sleep', 'routine']
 const isDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
 
-const isEntry = (v: unknown) =>
+export const isEntry = (v: unknown) =>
   isObject(v) && isDate(v.date) && isNumber(v.start) && isNumber(v.end) && typeof v.title === 'string' && KINDS.includes(v.kind as LogEntry['kind'])
 
 function isRun(v: unknown): v is PastRun {

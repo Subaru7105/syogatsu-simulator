@@ -79,9 +79,12 @@
   font-size: 0.875rem;
   color: var(--muted);
 }
-.landing-history {
-  align-self: center;
+.landing-links {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
   margin-top: 8px;
+  white-space: nowrap;
 }
 .landing-road {
   margin-top: auto;

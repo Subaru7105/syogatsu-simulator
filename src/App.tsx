@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CharacterContext, TITLE_CHARACTER } from './character/look'
 import { GAME_CONFIG } from './config/gameConfig'
 import { autoDay, choose, isLastDay, resultOf, startLife, wakeUp } from './domain/life'
-import { addTask, INITIAL_PLAN, isPreset, setTaskMode } from './domain/plan'
+import { addTask, INITIAL_PLAN, isPreset, isSamePlan, setTaskMode } from './domain/plan'
 import { addRun, toPastRun } from './domain/history'
 import { summarizePlan } from './domain/planSummary'
 import { drawProfile, withProfile } from './domain/profile'
-import type { LifeState, Plan } from './domain/types'
+import type { LifeState, Plan, SavedRun } from './domain/types'
 import { History } from './features/history/History'
 import { Landing } from './features/landing/Landing'
 import { Life } from './features/life/Life'
@@ -14,6 +14,7 @@ import { Planner } from './features/planner/Planner'
 import { Result } from './features/result/Result'
 import { loadRuns, saveRuns } from './state/historyStorage'
 import { loadPlan, loadStyle, savePlan, saveStyle } from './state/planStorage'
+import { loadSavedRun, storeSavedRun } from './state/savedRunStorage'
 
 type Screen = 'landing' | 'planner' | 'life' | 'result' | 'history'
 
@@ -29,6 +30,8 @@ export function App() {
   /** 記録の画面を閉じたときに、戻る先 */
   const [historyFrom, setHistoryFrom] = useState<'landing' | 'result'>('landing')
   const [life, setLife] = useState<LifeState | null>(null)
+  /** 中断している1回分。暮らしている間は空にする */
+  const [paused, setPaused] = useState<SavedRun | null>(loadSavedRun)
   const [profile, setProfile] = useState(() => drawProfile(GAME_CONFIG, newSeed()))
   const config = useMemo(() => withProfile(GAME_CONFIG, profile), [profile])
   const summary = useMemo(() => summarizePlan(config, plan), [config, plan])
@@ -40,6 +43,8 @@ export function App() {
   useEffect(() => savePlan(plan), [plan])
   useEffect(() => saveStyle(style), [style])
   useEffect(() => saveRuns(runs), [runs])
+  // 暮らしている間も毎回残し、ブラウザを閉じても続きから遊べるようにする
+  useEffect(() => storeSavedRun(screen === 'life' && life ? { profile, plan, life } : paused), [screen, profile, plan, life, paused])
   useEffect(() => {
     if (shown.current === page) return
     shown.current = page
@@ -49,7 +54,19 @@ export function App() {
 
   const step = (next: (state: LifeState) => LifeState) => setLife((state) => state && next(state))
   const begin = () => {
+    setPaused(null)
     setLife(startLife(config, newSeed()))
+    setScreen('life')
+  }
+  const leave = (keep: boolean) => {
+    setPaused(keep && life ? { profile, plan, life } : null)
+    setScreen('landing')
+  }
+  const resume = (run: SavedRun) => {
+    setPaused(null)
+    setProfile(run.profile)
+    if (!isSamePlan(run.plan, plan)) replacePlan(run.plan)
+    setLife(run.life)
     setScreen('life')
   }
   const replacePlan = (next: Plan) => {
@@ -74,7 +91,15 @@ export function App() {
   return (
     <main ref={main}>
       <CharacterContext value={screen === 'landing' ? TITLE_CHARACTER : profile.character}>
-        {screen === 'landing' && <Landing days={config.days} onStart={meetSomeone} onHistory={runs.length > 0 ? () => openHistory('landing') : null} />}
+        {screen === 'landing' && (
+          <Landing
+            days={config.days}
+            paused={paused?.life ?? null}
+            onResume={() => paused && resume(paused)}
+            onStart={meetSomeone}
+            onHistory={runs.length > 0 ? () => openHistory('landing') : null}
+          />
+        )}
         {screen === 'history' && (
           <History
             runs={runs}
@@ -106,6 +131,8 @@ export function App() {
             state={life}
             onChoose={(id) => step((s) => choose(config, plan, s, id))}
             onAuto={() => step((s) => autoDay(config, plan, s))}
+            onPause={() => leave(true)}
+            onQuit={() => leave(false)}
             onNext={() => (isLastDay(config, life) ? finish(life) : step((s) => wakeUp(config, s)))}
           />
         )}

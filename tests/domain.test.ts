@@ -7,6 +7,7 @@ import { autoDay, choicesFor, choose, isLastDay, remainingTasks, resultOf, start
 import { addTask, INITIAL_PLAN, isPreset, isSamePlan, modeOf, parsePlan, searchTemplates, setTaskMode, tasksOf } from '../src/domain/plan'
 import { availableMinutes, summarizePlan } from '../src/domain/planSummary'
 import { drawProfile, withProfile } from '../src/domain/profile'
+import { parseSavedRun } from '../src/domain/savedRun'
 import type { GameConfig, LifeState, Plan } from '../src/domain/types'
 
 const buyable = C.tasks.filter((t) => t.timeSaving)
@@ -62,6 +63,28 @@ describe('これまでの記録', () => {
     for (const bad of [null, 'x', {}, 3]) expect(parseRuns(bad)).toEqual([])
     const broken = [null, {}, { ...run, log: [{}] }, { ...run, log: null }, { ...run, axisScores: {} }, { ...run, profile: { ...who, gender: 'x' } }, { ...run, nights: [1] }]
     expect(parseRuns([...broken, run])).toEqual([run])
+  })
+})
+
+describe('途中の保存', () => {
+  const profile = drawProfile(C, 5)
+  const morning = wakeUp(C, autoDay(C, buyAll, startLife(C, 7)))
+  const saved = (life: LifeState) => ({ profile, plan: buyAll, life })
+  const reload = (value: unknown) => parseSavedRun(C, JSON.parse(JSON.stringify(value)))
+  it('昼も夜も、読み直すとまったく同じ続きになる', () => {
+    for (const life of [startLife(C, 7), morning, autoDay(C, buyAll, morning)]) {
+      const back = reload(saved(life))!
+      expect(back.life).toEqual(life)
+      expect(back.profile).toEqual(profile)
+      expect(isSamePlan(back.plan, buyAll)).toBe(true)
+    }
+    expect(autoDay(C, buyAll, reload(saved(morning))!.life)).toEqual(autoDay(C, buyAll, morning))
+  })
+  it('壊れた保存は読まない。なくなったキャラクターは、別の1体で続ける', () => {
+    const broken = [{ dayIndex: 5 }, { dayIndex: 0 }, { clock: null }, { log: [{}] }, { records: [] }, { earned: {} }, { phase: 'x' }]
+    for (const over of broken) expect(reload({ ...saved(morning), life: { ...morning, ...over } }), JSON.stringify(over)).toBeNull()
+    for (const bad of [null, 'x', {}, { ...saved(morning), profile: null }]) expect(reload(bad)).toBeNull()
+    expect(reload({ ...saved(morning), profile: { ...profile, character: 'gone' } })!.profile.character).toBe('bob')
   })
 })
 

@@ -23,6 +23,7 @@ Updated 2026-12-27 for the day-by-day life (PRODUCT_SPEC section 0).
 - [x] Sleep is offered from 21:00 and staying up from 23:00; staying up reduces recovery and delays waking.
 - [x] A double tap does not trigger the next choice by accident.
 - [x] The rest of a day can be played automatically.
+- [x] A run can be paused and resumed unchanged, also after a reload, or quit without a record; a broken save is ignored.
 
 ## 3. Scoring and result
 - [x] Five axes, each 0–100; the overall score is the rounded mean.

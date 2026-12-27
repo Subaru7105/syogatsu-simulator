@@ -5,6 +5,7 @@ import { Body } from '../../character/Character'
 import { AXIS_LABELS, formatClock, formatDate, formatDelta, formatMinutes, formatYen, KIND_LABELS } from '../../domain/format'
 import { choicesFor, isGloomy, isLastDay, isTired, remainingTasks } from '../../domain/life'
 import { AXES, type Choice, type GameConfig, type LifeState, type Plan } from '../../domain/types'
+import { LeaveButton } from './LeaveButton'
 import { useTickingClock } from './useTickingClock'
 import './life.css'
 
@@ -15,6 +16,10 @@ interface Props {
   onChoose: (choiceId: string) => void
   onAuto: () => void
   onNext: () => void
+  /** 続きを残して、タイトルへ戻る */
+  onPause: () => void
+  /** 続きも記録も残さずに、タイトルへ戻る */
+  onQuit: () => void
 }
 
 export function Life(props: Props) {
@@ -22,7 +27,7 @@ export function Life(props: Props) {
   return props.state.phase === 'asleep' ? <Night {...props} /> : <Day key={props.state.dayIndex} {...props} />
 }
 
-function Day({ config, plan, state, onChoose, onAuto }: Props) {
+function Day({ config, plan, state, onChoose, onAuto, onPause, onQuit }: Props) {
   const { clock, ticking } = useTickingClock(state.clock)
   const day = config.days[state.dayIndex]!
   const tired = isTired(config, state)
@@ -71,9 +76,12 @@ function Day({ config, plan, state, onChoose, onAuto }: Props) {
 
       <footer className="life-footer">
         <p>{left.length > 0 ? `今日の予定 あと${left.length}つ：${left.map((t) => t.title).join('、')}` : '今日の予定は、もうありません'}</p>
-        <button type="button" className="text-button" onClick={onAuto}>
-          今日はおまかせで進める
-        </button>
+        <div>
+          <LeaveButton onPause={onPause} onQuit={onQuit} />
+          <button type="button" className="text-button" onClick={onAuto}>
+            今日はおまかせで進める
+          </button>
+        </div>
       </footer>
     </div>
   )
@@ -155,7 +163,7 @@ function ChoiceButton({ choice, start, disabled, onClick }: { choice: Choice; st
   )
 }
 
-function Night({ config, state, onNext }: Props) {
+function Night({ config, state, onNext, onPause, onQuit }: Props) {
   const day = config.days[state.dayIndex]!
   const night = state.records.at(-1)!
   const last = isLastDay(config, state)
@@ -201,6 +209,7 @@ function Night({ config, state, onNext }: Props) {
       <button type="button" className="primary" onClick={onNext}>
         {last ? '5日間の結果を見る' : `${state.dayIndex + 2}日目の朝へ`}
       </button>
+      <LeaveButton onPause={onPause} onQuit={onQuit} />
     </div>
   )
 }

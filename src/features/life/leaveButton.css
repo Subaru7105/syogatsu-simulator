@@ -1,0 +1,39 @@
+.leave-dialog {
+  width: calc(100% - 32px);
+  max-width: 420px;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 16px;
+  border: 3px solid var(--ink);
+  background: var(--ivory);
+  color: var(--ink);
+  text-align: center;
+}
+.leave-dialog::backdrop {
+  background: rgb(38 40 51 / 0.6);
+}
+.leave-dialog h2 {
+  margin: 0 0 12px;
+  font: 400 1.25rem / 1.3 var(--display);
+}
+.leave-dialog h2:focus {
+  outline: none;
+}
+.leave-dialog button:focus-visible {
+  outline-color: var(--ink);
+}
+.leave-dialog .primary,
+.leave-quit {
+  width: 100%;
+  max-width: none;
+}
+.leave-quit {
+  min-height: 48px;
+  border: 2px solid var(--ink);
+  background: #fff;
+  font-weight: 700;
+}
+.leave-dialog p {
+  margin: 10px 0 14px;
+  font-size: 0.8125rem;
+}

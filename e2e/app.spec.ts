@@ -215,6 +215,59 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await expect(page.getByRole('tab')).toHaveCount(5)
     })
 
+    test('途中で中断すると続きから遊べ、終了すると残らない', async ({ page }) => {
+      const resume = page.getByRole('button', { name: /^続きから/ })
+      const leave = page.getByRole('button', { name: '中断・終了' })
+      const dialog = page.getByRole('dialog', { name: 'ここで止める？' })
+      const looks = async () => [await page.locator('.life-status').innerText(), await choices(page).allInnerTexts(), await page.locator('.scene .body-character').getAttribute('src')]
+      await start(page)
+      await page.getByRole('button', { name: /^大掃除の時間を買う/ }).click()
+      await begin(page)
+      await autoDay(page)
+      await page.getByRole('button', { name: '2日目の朝へ' }).click()
+      await choices(page).first().click()
+      await expect(choices(page).last()).toHaveAttribute('aria-disabled', 'false')
+      const before = await looks()
+
+      // Escで閉じると、そのまま遊びつづけられる
+      await leave.click()
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: `test-results/shots/${screen}-leave.png` })
+      expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id} ${v.nodes[0]?.html}`)).toEqual([])
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+      await expect(leave).toBeFocused()
+
+      await leave.click()
+      await dialog.getByRole('button', { name: '中断する' }).click()
+      await expect(resume).toContainText('2日目')
+      await page.screenshot({ path: `test-results/shots/${screen}-landing-paused.png` })
+      expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id} ${v.nodes[0]?.html}`)).toEqual([])
+      // 別の人のプランを見ても、始めるまでは続きが残る
+      await page.evaluate(() => void (Math.random = () => 0.85))
+      await page.getByRole('button', { name: '新しくはじめる' }).click()
+      await expect(page.getByRole('heading', { name: '5日間のプラン' })).toBeFocused()
+      await page.goto('/')
+      await resume.click()
+      expect(await looks()).toEqual(before)
+
+      // 何も押さずに閉じても、夜の画面から続けられる
+      await autoDay(page)
+      await expect(page.getByRole('heading', { name: '2日目、おしまい' })).toBeVisible()
+      await page.goto('/')
+      await expect(resume).toContainText('2日目 夜')
+      await resume.click()
+      await expect(page.getByRole('heading', { name: '2日目、おしまい' })).toBeFocused()
+
+      await leave.click()
+      await dialog.getByRole('button', { name: '終了する' }).click()
+      await expect(page.getByRole('button', { name: '正月休みをシミュレーション' })).toBeVisible()
+      await page.reload()
+      await expect(page.getByRole('button', { name: '正月休みをシミュレーション' })).toBeVisible()
+      await expect(resume).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'これまでの記録を見る' })).toHaveCount(0)
+    })
+
     test('所持金を超えると借金になり、精神力が下がることを示す', async ({ page }) => {
       // 所持金¥9,000の人
       await page.addInitScript(() => (Math.random = () => 0.1))
@@ -313,6 +366,8 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await begin(page)
       await expect(choices(page).first()).toContainText('不用品回収に来てもらう')
 
+      await page.getByRole('button', { name: '中断・終了' }).click()
+      await page.getByRole('button', { name: '終了する' }).click()
       await start(page)
       await page.getByRole('button', { name: '断捨離するを予定から外す' }).click()
       await expect(page.locator('[data-task^="declutter@"]')).toHaveCount(0)

@@ -1,10 +1,19 @@
 import sun from '../../character/assets/sun.png'
 import { Body } from '../../character/Character'
-import { formatDate } from '../../domain/format'
-import type { DayDefinition } from '../../domain/types'
+import { formatClock, formatDate } from '../../domain/format'
+import type { DayDefinition, LifeState } from '../../domain/types'
 import './landing.css'
 
-export function Landing({ days, onStart, onHistory }: { days: DayDefinition[]; onStart: () => void; onHistory: (() => void) | null }) {
+interface Props {
+  days: DayDefinition[]
+  /** 中断している途中の状態 */
+  paused: LifeState | null
+  onResume: () => void
+  onStart: () => void
+  onHistory: (() => void) | null
+}
+
+export function Landing({ days, paused, onResume, onStart, onHistory }: Props) {
   return (
     <div className="landing">
       <p className="landing-title">
@@ -29,13 +38,28 @@ export function Landing({ days, onStart, onHistory }: { days: DayDefinition[]; o
           <span>全部やらなくていい。</span>
           <span>時間はお金で買える。</span>
         </p>
-        <button type="button" className="primary landing-cta" onClick={onStart}>
-          正月休みをシミュレーション
-        </button>
-        {onHistory ? (
-          <button type="button" className="text-button landing-history" onClick={onHistory}>
-            これまでの記録を見る
+        {paused ? (
+          <button type="button" className="primary landing-cta" onClick={onResume}>
+            続きから（{paused.dayIndex + 1}日目 {paused.phase === 'asleep' ? '夜' : formatClock(paused.clock)}）
           </button>
+        ) : (
+          <button type="button" className="primary landing-cta" onClick={onStart}>
+            正月休みをシミュレーション
+          </button>
+        )}
+        {paused || onHistory ? (
+          <div className="landing-links">
+            {paused && (
+              <button type="button" className="text-button" onClick={onStart}>
+                新しくはじめる
+              </button>
+            )}
+            {onHistory && (
+              <button type="button" className="text-button" onClick={onHistory}>
+                これまでの記録を見る
+              </button>
+            )}
+          </div>
         ) : (
           <p className="landing-note">登録不要・5日間を数分で体験</p>
         )}

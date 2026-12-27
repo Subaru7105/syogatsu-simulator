@@ -197,6 +197,13 @@ export interface Profile {
   character: CharacterId
 }
 
+/** 途中まで遊んだ1回分。続きから同じように遊べるだけの内容を持つ */
+export interface SavedRun {
+  profile: Profile
+  plan: Plan
+  life: LifeState
+}
+
 /** 遊び終えた1回分。あとから振り返るために、題名も当時のまま残す */
 export interface PastRun {
   /** 遊び終えた日時(ミリ秒)。1回ごとの目印も兼ねる */

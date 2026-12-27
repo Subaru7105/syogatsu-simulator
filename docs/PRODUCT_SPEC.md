@@ -20,6 +20,8 @@ At the user's request the instant simulation became a day-by-day life the player
 
 **Looking back** — the result shows a timeline (`いつ何をしたか`) of every action by day and time. The last 20 finished runs are stored on the device only and can be opened from the result and landing screens (`これまでの記録`).
 
+**Pausing and quitting** — `中断・終了` is available at any time of day and at night. `中断する` returns to the title, where `続きから` resumes the same day, time, gauges and choices; `終了する` drops the run without a record. An unfinished run is also saved on the device after every action, so closing the browser does not lose it. Only one is kept, and starting day 1 of a new run replaces it.
+
 **Debt** — spending beyond the money on hand is allowed but becomes debt. Each newly borrowed ¥1,000 lowers spirit by 4 on that action (shown beforehand), and sleeping in debt restores 10 less spirit. The score has no direct deduction.
 
 **Planning screen (`こまかく`)** — date tabs (12/30–1/3) stay at the top and show one day at a time. A day over its available time is marked `時間超過` on its tab. The time bar names each part and its length inside the bar (`食事・身支度` / `予定` / `自由時間`); short parts keep enough width for the text, so lengths are approximate. The bottom totals cover all five days, with axis names inside their meters.

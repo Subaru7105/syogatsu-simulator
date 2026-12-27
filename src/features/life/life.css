@@ -233,6 +233,11 @@
   text-align: center;
   font-size: 0.75rem;
 }
+.life-footer > div {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
 
 .night {
   --dot: 7px;
