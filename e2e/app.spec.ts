@@ -87,6 +87,8 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await begin(page)
       await expect(look).toBeVisible()
       expect(await look.getAttribute('src')).not.toBe(firstLook)
+      // 21歳なので、「急に模様替えしたい」の代わりに若い人の出来事が出る
+      await expect(choices(page).filter({ hasText: '予定外' })).toContainText('棚を自作してみる')
       await page.screenshot({ path: `test-results/shots/${screen}-male-life.png` })
     })
 

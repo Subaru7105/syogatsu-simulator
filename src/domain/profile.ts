@@ -12,4 +12,12 @@ export function drawProfile({ profile }: GameConfig, seed: number): Profile {
   }
 }
 
-export const withProfile = (config: GameConfig, profile: Profile): GameConfig => ({ ...config, budgetYen: profile.moneyYen })
+/** 所持金と、年齢に合った出来事を反映した設定 */
+export const withProfile = (config: GameConfig, { age, moneyYen }: Profile): GameConfig => ({
+  ...config,
+  budgetYen: moneyYen,
+  activities: config.activities.map((a) => {
+    const own = a.byAge?.find(({ ages: [min, max] }) => age >= min && age <= max)
+    return own ? { ...a, title: own.title, line: own.line } : a
+  }),
+})

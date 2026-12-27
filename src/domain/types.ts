@@ -107,6 +107,8 @@ export interface Activity extends ActionCost {
   until?: number
   /** 省略すると、どの日にも出る */
   days?: string[]
+  /** 年齢(両端を含む)で、題名とひとことを差し替える。数値は共通なので、年齢で有利不利は出ない */
+  byAge?: { ages: [number, number]; title: string; line: string }[]
 }
 
 export type ChoiceKind = 'plan' | ActivityKind | 'sleep'

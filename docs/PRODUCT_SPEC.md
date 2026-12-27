@@ -14,7 +14,7 @@ At the user's request the instant simulation became a day-by-day life the player
 
 **Flow:** landing → decide the five-day plan → live days 1–5 → result. The plan can still be started without changing anything.
 
-**Protagonist** — age (20–39), gender (female / male) and money on hand (¥8,000–¥40,000 in ¥1,000 steps) are drawn at random, independently, each time the game is started from the landing screen. Money on hand replaces the fixed ¥18,000 budget; gender changes the sprite; age is flavor only. None of them affects the score. `1つ変えて再挑戦` keeps the person so plans can be compared; `別の人で遊ぶ` draws a new one and keeps the plan.
+**Protagonist** — age (20–39), gender (female / male) and money on hand (¥8,000–¥40,000 in ¥1,000 steps) are drawn at random, independently, each time the game is started from the landing screen. Money on hand replaces the fixed ¥18,000 budget; gender changes the sprite; age changes five of the ten surprise events (20–25 / 26–32 / 33–39). The variants share the same numbers, so none of the three affects the score. `1つ変えて再挑戦` keeps the person so plans can be compared; `別の人で遊ぶ` draws a new one and keeps the plan.
 
 **Planning screen** — date tabs (12/30–1/3) stay at the top and show one day at a time. A day over its available time is marked `時間超過` on its tab. The time bar names each part and its length inside the bar (`食事・身支度` / `予定` / `自由時間`); short parts keep enough width for the text, so lengths are approximate. The bottom totals cover all five days, with axis names inside their meters.
 

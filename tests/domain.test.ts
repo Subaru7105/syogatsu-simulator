@@ -36,6 +36,18 @@ describe('主人公', () => {
     expect(Math.abs(mean(f!.map((p) => p.age)) - mean(m!.map((p) => p.age)))).toBeLessThan(1)
     expect(Math.abs(mean(f!.map((p) => p.moneyYen)) - mean(m!.map((p) => p.moneyYen)))).toBeLessThan(1500)
   })
+  it('年齢で予定外の出来事が変わり、点数は変わらない', () => {
+    const lives = [20, 25, 26, 32, 33, 39].map((age) => {
+      const config = withProfile(C, { age, gender: 'female', moneyYen: C.budgetYen })
+      const events = config.activities.filter((a) => a.kind === 'unplanned').map((a) => a.title)
+      const scores = Array.from({ length: 20 }, (_, seed) => resultOf(config, wholeLife({}, seed, config)).overallScore)
+      return { events, scores }
+    })
+    const [a, a2, b, b2, c, c2] = lives.map((l) => l.events)
+    expect([a, b, c]).toEqual([a2, b2, c2])
+    for (const [x, y] of [[a, b], [b, c], [a, c]]) expect(x!.filter((t) => !y!.includes(t))).toHaveLength(5)
+    for (const l of lives) expect(l.scores).toEqual(lives[0]!.scores)
+  })
   it('所持金は残りの額だけに効き、点数は変えない', () => {
     const rich = withProfile(C, { age: 20, gender: 'male', moneyYen: 40_000 })
     expect(summarizePlan(rich, {}).remainingYen).toBe(26_000)
