@@ -1,9 +1,9 @@
-// キャラクターと背景の小物(こたつ、月、初日の出)のドット絵を生成する。`npm run art`
+// 背景の小物(こたつ、月、初日の出)のドット絵を生成する。`npm run art`
+// キャラクターは画像にせず、src/character/parts.ts の部品を画面で重ねる。
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { deflateSync } from 'node:zlib'
-import { CHARACTERS, OUTLINE } from './characters.mjs'
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '../src/character/assets')
 
@@ -70,13 +70,6 @@ function sun(n) {
 }
 
 mkdirSync(OUT, { recursive: true })
-for (const [id, { colors, rows }] of Object.entries(CHARACTERS)) {
-  const palette = { ...colors, k: OUTLINE }
-  const used = new Set(rows.join('').replaceAll('.', ''))
-  if (rows.length !== 20 || rows.some((r) => r.length !== 16)) throw new Error(`${id}: 16×20マスではありません`)
-  if (used.size > 12 || [...used].some((c) => !palette[c])) throw new Error(`${id}: 色が12色を超えているか、色の一覧にありません`)
-  writeFileSync(join(OUT, `character-${id}.png`), png(rows.map((row) => [...row].map((c) => palette[c] ?? null))))
-}
 for (const [name, rows] of Object.entries(PROPS)) {
   writeFileSync(join(OUT, `${name}.png`), png(rows.map((row) => [...row].map((ch) => COLORS[ch] ?? null))))
 }

@@ -63,7 +63,7 @@ for (const [screen, use] of Object.entries(SCREENS)) {
 
     test('年齢・性別・所持金はランダムに決まり、再挑戦では同じ人、別の人も選べる', async ({ page }) => {
       const person = /^[23]\d歳・(女性|男性)・所持金¥[\d,]+$/
-      // 選ばれる人を固定する。0.42は女性で丸いボブ、0.85は男性でおだんご
+      // 選ばれる人を固定する。0.42は女性、0.85は男性
       const meet = (n: number) => page.evaluate((v) => void (Math.random = () => v), n)
       await start(page)
       await expect(profile(page)).toHaveText(person)
@@ -114,10 +114,33 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await expect(age).toBeFocused()
       await age.fill('58')
       await dialog.getByRole('radio', { name: '男性' }).check()
-      // 見た目は性別に関係なく、6人から選べる
-      await expect(dialog.getByRole('group', { name: 'キャラクター' }).getByRole('radio')).toHaveCount(6)
+      // 見た目は性別に関係なく、見本から選んで、1項目ずつ変えられる
+      const presets = dialog.getByRole('group', { name: 'キャラクターの見本' })
+      const preview = dialog.locator('.avatar-preview img')
+      const part = (title: string) => dialog.getByRole('group', { name: title, exact: true })
+      await expect(presets.getByRole('radio')).toHaveCount(6)
+      await page.evaluate(() => document.fonts.ready)
       await dialog.getByRole('radio', { name: 'ロングヘア' }).check()
-      const chosen = await dialog.getByRole('group', { name: 'キャラクター' }).locator('label:has(:checked) img').getAttribute('src')
+      await page.screenshot({ path: `test-results/shots/${screen}-avatar.png` })
+      expect(await preview.getAttribute('src')).toBe(await presets.locator('label:has(:checked) img').getAttribute('src'))
+      await dialog.getByRole('button', { name: '細かく変える' }).click()
+      await expect(part('髪型').getByRole('radio', { name: 'ロング' })).toBeChecked()
+      for (const [title, name] of [['髪型', 'ツインテール'], ['めがね', 'あり'], ['持ち物', '猫']] as const) {
+        const old = await preview.getAttribute('src')
+        await part(title).getByRole('radio', { name }).check()
+        await expect(preview).not.toHaveAttribute('src', old!)
+        // 項目を選んでいる間も、変わった見た目が見えている
+        await expect(preview).toBeInViewport({ ratio: 1 })
+      }
+      await expect(presets.getByRole('radio', { checked: true })).toHaveCount(0)
+      await page.screenshot({ path: `test-results/shots/${screen}-avatar-detail.png` })
+      const custom = await preview.getAttribute('src')
+      await page.evaluate(() => void (Math.random = () => 0.85))
+      await dialog.getByRole('button', { name: '見た目をおまかせ' }).click()
+      await expect(preview).not.toHaveAttribute('src', custom!)
+      await expect(age).toHaveValue('58')
+      const chosen = await preview.getAttribute('src')
+      await page.evaluate(() => void (Math.random = () => 0.42))
       await money.fill('')
       await save.click()
       await expect(money).toBeFocused()

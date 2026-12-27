@@ -93,13 +93,32 @@
 .profile-dialog .text-button {
   justify-self: center;
 }
+.avatar-now {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  /* 項目を選んでいる間も、変わった見た目が見えるようにする */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 0;
+  background: var(--ivory);
+}
+.avatar-preview {
+  --dot: 5px;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  background: var(--blue-gray);
+  border: 2px solid var(--ink);
+}
 .profile-dialog .characters {
-  --dot: 3px;
-  grid-template-columns: repeat(6, 1fr);
+  --dot: 2px;
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
 }
 .profile-dialog .characters label {
-  min-height: 70px;
+  min-height: 50px;
   background: var(--blue-gray);
   border-color: transparent;
 }
@@ -107,9 +126,37 @@
   background: var(--gold);
   border-color: var(--ink);
 }
-/* 1マスを整数のピクセルに保つため、狭い画面では3人ずつ2段にする */
-@media (max-width: 400px) {
-  .profile-dialog .characters {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.avatar-actions {
+  display: flex;
+  justify-content: space-around;
+}
+.profile-dialog .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.profile-dialog .chips legend {
+  float: none;
+  margin-bottom: 4px;
+  font-size: 0.8125rem;
+}
+.profile-dialog .chips label {
+  grid-auto-flow: column;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  font-size: 0.875rem;
+  /* 上に固定した見た目に、フォーカス中の項目が隠れないようにする */
+  scroll-margin-top: 130px;
+}
+.profile-dialog .chips input {
+  scroll-margin-top: 130px;
+}
+.chips i {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ink);
+  outline: 1px solid #fff;
 }

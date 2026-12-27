@@ -14,14 +14,7 @@ export const GAME_CONFIG: GameConfig = {
   // 初期プランは¥14,000。足りない人も、全部の時間を買える(¥21,000)人も出る幅にしている
   profile: {
     genders: ['female', 'male'],
-    characters: [
-      { id: 'bob', name: '丸いボブ' },
-      { id: 'long', name: 'ロングヘア' },
-      { id: 'spiky', name: 'つんつん短髪' },
-      { id: 'pony', name: 'ポニーテール' },
-      { id: 'buns', name: 'おだんご' },
-      { id: 'glasses', name: '横分けとめがね' },
-    ],
+    glassesOneIn: 4,
     age: [20, 39],
     moneyYen: [8_000, 40_000],
     moneyStepYen: 1_000,

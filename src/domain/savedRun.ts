@@ -1,3 +1,4 @@
+import { parseAvatar } from './avatar'
 import { isEntry, isNumber, isObject } from './history'
 import { parsePlan } from './plan'
 import { AXES, type GameConfig, type LifeState, type Profile, type SavedRun } from './types'
@@ -34,8 +35,8 @@ function isLife(config: GameConfig, v: unknown): v is LifeState {
 function parseProfile({ profile }: GameConfig, v: unknown): Profile | null {
   if (!isObject(v) || !isNumber(v.age) || !isNumber(v.moneyYen)) return null
   const gender = profile.genders.find((g) => g === v.gender)
-  // 見た目は進み方に関係しないので、なくなったキャラクターなら別の1体で続ける
-  const character = (profile.characters.find((c) => c.id === v.character) ?? profile.characters[0]!).id
+  // 見た目は進み方に関係しないので、読めなければ見本の1体で続ける
+  const character = parseAvatar(v.character)
   return gender ? { age: v.age as number, gender, moneyYen: v.moneyYen as number, character } : null
 }
 

@@ -1,3 +1,5 @@
+import type { Avatar } from './avatar'
+
 export const AXES = ['rest', 'hobby', 'achievement', 'relationship', 'health'] as const
 export type Axis = (typeof AXES)[number]
 export type AxisMinutes = Record<Axis, number>
@@ -186,7 +188,6 @@ export interface PlanPreset {
 }
 
 export type Gender = 'female' | 'male'
-export type CharacterId = 'bob' | 'long' | 'spiky' | 'pony' | 'buns' | 'glasses'
 
 /** 開始のたびにランダムで決まる、主人公の条件 */
 export interface Profile {
@@ -194,7 +195,7 @@ export interface Profile {
   gender: Gender
   moneyYen: number
   /** 見た目だけに使う。年齢や性別とは結びつけない */
-  character: CharacterId
+  character: Avatar
 }
 
 /** 途中まで遊んだ1回分。続きから同じように遊べるだけの内容を持つ */
@@ -226,7 +227,8 @@ export interface GameConfig {
   budgetYen: number
   profile: {
     genders: Gender[]
-    characters: { id: CharacterId; name: string }[]
+    /** 何人に1人が、めがねをかけるか */
+    glassesOneIn: number
     /** 最小と最大。どちらも含む */
     age: [number, number]
     moneyYen: [number, number]

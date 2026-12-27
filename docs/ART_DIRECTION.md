@@ -2,14 +2,15 @@
 
 ## 0. Current direction (2026-12-27, takes precedence)
 
-Six small characters the user approved. Where this section conflicts with sections 1–4, follow this section.
+A small character assembled from parts the user approved. Where this section conflicts with sections 1–4, follow this section.
 
-- 16×20 cells, at most 12 colors each, drawn cell by cell in `scripts/characters.mjs` and exported with `npm run art`
+- 16×20 cells, at most 16 colors once assembled. Parts are drawn cell by cell in `src/character/parts.ts` and layered on screen: head, face, clothes, hair, glasses, item. Options and their names are in `src/domain/avatar.ts`
+- Every part must work with every other part. After changing one, look at all hair × clothes × item combinations
 - One-cell dark outline (`#16161c`), light from the upper left, a base and a shadow color per part
 - Simple faces: small dot eyes, a hint of a mouth, blush. No detailed eyes or realistic proportions; earlier detailed versions were rejected as frightening (`怖い`, `不気味`)
-- Tell characters apart by hair silhouette and the New Year item they hold: bob / mandarin, long / tea, spiky / kagami mochi, ponytail / cat, bun / otoshidama, side part and glasses / soba
-- Looks are not tied to gender or age. One is drawn at random and any can be chosen
-- One expression each; tiredness, debt and mood are told by text and gauges
+- Clothes and items belong to a New Year holiday at home, not to work or school
+- Looks are not tied to gender or age. They are drawn at random; six presets and every part can be chosen
+- The expression is the player's choice and does not change during play; tiredness, debt and mood are told by text and gauges
 - Enlarge by whole multiples only. Do not imitate existing characters
 
 ## 1. Overall direction (original brief)

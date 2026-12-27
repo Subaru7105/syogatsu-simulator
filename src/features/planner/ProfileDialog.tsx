@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Body } from '../../character/Character'
+import { SWATCHES } from '../../character/parts'
+import { AVATAR_PARTS, AVATAR_PRESETS, isSameAvatar, optionsOf, PART_IDS } from '../../domain/avatar'
 import { GENDER_LABELS } from '../../domain/format'
 import type { GameConfig, Profile } from '../../domain/types'
 import { SheetDialog } from './SheetDialog'
@@ -14,14 +16,15 @@ interface Props {
   onClose: () => void
 }
 
-/** 年齢・性別・所持金を自由に決める。範囲外の値は、ブラウザ標準の入力チェックが知らせる */
+/** 見た目・年齢・性別・所持金を自由に決める。範囲外の値は、ブラウザ標準の入力チェックが知らせる */
 export function ProfileDialog({ config, profile, drawRandom, onSave, onClose }: Props) {
-  const { limits, genders, characters } = config.profile
+  const { limits, genders } = config.profile
   // 入力の途中で空にできるよう、文字のまま持つ
   const [age, setAge] = useState(String(profile.age))
   const [money, setMoney] = useState(String(profile.moneyYen))
   const [gender, setGender] = useState(profile.gender)
   const [character, setCharacter] = useState(profile.character)
+  const [detailed, setDetailed] = useState(false)
 
   const shuffle = () => {
     const next = drawRandom()
@@ -48,15 +51,43 @@ export function ProfileDialog({ config, profile, drawRandom, onSave, onClose }: 
           </button>
         </header>
 
-        <fieldset className="characters">
-          <legend className="visually-hidden">キャラクター</legend>
-          {characters.map(({ id, name }) => (
-            <label key={id}>
-              <input type="radio" name="character" aria-label={name} checked={character === id} onChange={() => setCharacter(id)} />
-              <Body id={id} />
-            </label>
-          ))}
-        </fieldset>
+        <div className="avatar-editor">
+          <div className="avatar-now">
+            <span className="avatar-preview">
+              <Body avatar={character} />
+            </span>
+            <fieldset className="characters">
+              <legend className="visually-hidden">キャラクターの見本</legend>
+              {AVATAR_PRESETS.map(({ id, name, avatar }) => (
+                <label key={id}>
+                  <input type="radio" name="character" aria-label={name} checked={isSameAvatar(character, avatar)} onChange={() => setCharacter(avatar)} />
+                  <Body avatar={avatar} />
+                </label>
+              ))}
+            </fieldset>
+          </div>
+          <div className="avatar-actions">
+            <button type="button" className="text-button" aria-expanded={detailed} onClick={() => setDetailed(!detailed)}>
+              {detailed ? '項目をたたむ' : '細かく変える'}
+            </button>
+            <button type="button" className="text-button" onClick={() => setCharacter(drawRandom().character)}>
+              見た目をおまかせ
+            </button>
+          </div>
+          {detailed &&
+            PART_IDS.map((part) => (
+              <fieldset key={part} className="chips">
+                <legend>{AVATAR_PARTS[part].title}</legend>
+                {optionsOf(part).map(([id, name]) => (
+                  <label key={id}>
+                    <input type="radio" name={part} checked={character[part] === id} onChange={() => setCharacter({ ...character, [part]: id })} />
+                    {SWATCHES[part] && <i style={{ background: SWATCHES[part][id]![0] }} />}
+                    <span>{name}</span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+        </div>
         <label>
           <span>年齢</span>
           <input type="number" inputMode="numeric" required step={1} min={limits.age[0]} max={limits.age[1]} value={age} onChange={(e) => setAge(e.target.value)} />
