@@ -1,133 +1,110 @@
 .period {
-  padding: 0 16px 10px;
+  padding: 0 16px 8px;
 }
 .period p {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 4px;
   font-size: 0.8125rem;
   font-weight: 700;
 }
 .period p b {
   font-size: 1rem;
 }
-.eq {
-  padding: 8px 14px 4px;
-  background: var(--ink);
-}
-.eq-track {
+/* 9日を等しい幅で並べ、つまみは各日のまん中に来る。--from と --to は、日の番号 */
+.slider {
+  --day: calc(100% / 9);
+  --knob: 36px;
   position: relative;
   display: grid;
   grid-template-columns: repeat(9, 1fr);
 }
-.eq-day {
-  position: relative;
-  display: grid;
-  gap: 2px;
-  padding: 0 4px;
-  cursor: pointer;
-}
-.eq-day i {
-  height: 5px;
-  background: #3b3e4e;
-}
-.eq-day .is-lit {
-  background: var(--blue-gray);
-}
-.eq-day .level-4 {
-  background: var(--gold);
-}
-.eq-day .level-5 {
-  background: #d9596a;
-}
-.eq-day span {
-  margin: 6px -4px 0;
-  text-align: center;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: -0.02em;
-  color: #a5a8b8;
-}
-.eq-day.is-on span {
-  color: #fff;
-}
-/* 日の境目の目盛り */
-.eq-day::before,
-.eq-day:nth-of-type(9)::after {
+.slider::before,
+.slider::after {
   content: '';
   position: absolute;
-  left: 0;
-  top: 34px;
-  width: 1px;
+  top: 17px;
+  left: calc(var(--day) / 2);
+  right: calc(var(--day) / 2);
   height: 6px;
-  background: #a5a8b8;
+  border-radius: 3px;
+  background: var(--line);
+  pointer-events: none;
 }
-.eq-day:nth-of-type(9)::after {
-  left: auto;
-  right: 0;
+.slider::after {
+  left: calc(var(--day) * (var(--from) + 0.5));
+  right: calc(var(--day) * (8.5 - var(--to)));
+  background: var(--ink);
 }
-
-/* 2本のつまみ。初日は日の左端、最終日は右端に置くので、1日だけの休みでも重ならない */
-.eq-track input {
-  --knob: 28px;
+.slider-day {
+  position: relative;
+  padding-top: 42px;
+  text-align: center;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--muted);
+  cursor: pointer;
+}
+.slider-day.is-on {
+  font-weight: 700;
+  color: var(--ink);
+}
+/* 目盛り */
+.slider-day::before {
+  content: '';
   position: absolute;
-  top: -5px;
-  width: calc(100% / 9 * 8 + var(--knob));
-  height: 44px;
+  top: 34px;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 6px;
+  background: #a89f93;
+}
+.slider-day.is-on::before {
+  background: var(--ink);
+}
+.slider input {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(var(--day) / 2 - var(--knob) / 2);
+  width: calc(var(--day) * 8 + var(--knob));
+  height: 40px;
   margin: 0;
   background: none;
   appearance: none;
   /* 線の部分は下の日付に譲り、つまみだけを押せるようにする */
   pointer-events: none;
 }
-.eq-from {
-  left: calc(var(--knob) / -2);
-}
-.eq-to {
-  left: calc(100% / 9 - var(--knob) / 2);
-}
-.eq-track input:focus-visible {
+.slider input:focus-visible {
+  --ring: var(--gold);
   outline: none;
 }
-.eq-track input::-webkit-slider-runnable-track {
-  height: 44px;
+.slider input::-webkit-slider-runnable-track {
+  height: 40px;
   background: none;
 }
-.eq-track input::-moz-range-track {
-  height: 44px;
+.slider input::-moz-range-track {
+  height: 40px;
   background: none;
 }
-.eq-track input::-webkit-slider-thumb {
+/* 丸の見た目は26px。押せる範囲は、まわりの透明な部分まで広げる */
+.slider input::-webkit-slider-thumb {
   appearance: none;
   width: var(--knob);
-  height: 44px;
+  height: 40px;
   border: 0;
   border-radius: 0;
-  /* 押せる範囲は広く、見た目は細いフェーダーにする */
-  background:
-    linear-gradient(var(--wine), var(--wine)) center / 14px 4px no-repeat,
-    linear-gradient(#fff, #fff) center / 14px 24px no-repeat,
-    linear-gradient(#fff, #fff) center / 2px 100% no-repeat;
+  background: radial-gradient(circle, #fff 7.5px, var(--ink) 8px 12.5px, var(--ring, transparent) 13px 16px, transparent 16.5px);
   cursor: ew-resize;
   pointer-events: auto;
 }
-.eq-track input::-moz-range-thumb {
+.slider input::-moz-range-thumb {
   width: var(--knob);
-  height: 44px;
+  height: 40px;
   border: 0;
   border-radius: 0;
-  background:
-    linear-gradient(var(--wine), var(--wine)) center / 14px 4px no-repeat,
-    linear-gradient(#fff, #fff) center / 14px 24px no-repeat,
-    linear-gradient(#fff, #fff) center / 2px 100% no-repeat;
+  background: radial-gradient(circle, #fff 7.5px, var(--ink) 8px 12.5px, var(--ring, transparent) 13px 16px, transparent 16.5px);
   cursor: ew-resize;
   pointer-events: auto;
-}
-.eq-track input:focus-visible::-webkit-slider-thumb {
-  outline: 3px solid var(--gold);
-}
-.eq-track input:focus-visible::-moz-range-thumb {
-  outline: 3px solid var(--gold);
 }
