@@ -7,6 +7,7 @@ A small character assembled from parts the user approved. Where this section con
 - 16×20 cells, at most 16 colors once assembled. Parts are drawn cell by cell in `src/character/parts.ts` and layered on screen: head, face, clothes, hair, glasses, item. Options and their names are in `src/domain/avatar.ts`
 - Every part must work with every other part. After changing one, look at all hair × clothes × item combinations
 - One-cell dark outline (`#16161c`), light from the upper left, a base and a shadow color per part
+- Glasses are a thin dark upper rim over pale lenses; the lenses go under the eyes. A full or gold frame looked like a mask on dark skin
 - Simple faces: small dot eyes, a hint of a mouth, blush. No detailed eyes or realistic proportions; earlier detailed versions were rejected as frightening (`怖い`, `不気味`)
 - Clothes and items belong to a New Year holiday at home, not to work or school
 - Looks are not tied to gender or age. They are drawn at random; six presets and every part can be chosen

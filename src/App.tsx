@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CharacterContext } from './character/look'
 import { GAME_CONFIG } from './config/gameConfig'
-import { autoDay, choose, isLastDay, resultOf, startLife, wakeUp } from './domain/life'
+import { autoDay, autoToEnd, choose, isLastDay, resultOf, startLife, wakeUp } from './domain/life'
 import { addTask, INITIAL_PLAN, isPreset, isSamePlan, setTaskMode } from './domain/plan'
 import { addRun, toPastRun } from './domain/history'
 import { summarizePlan } from './domain/planSummary'
@@ -81,6 +81,7 @@ export function App() {
     setPlan(next)
   }
   const finish = (state: LifeState) => {
+    setLife(state)
     const run = toPastRun(config, profile, state, Date.now())
     setRuns((all) => addRun(all, run))
     setScreen('result')
@@ -164,6 +165,7 @@ export function App() {
             state={life}
             onChoose={(id) => step((s) => choose(config, plan, s, id))}
             onAuto={() => step((s) => autoDay(config, plan, s))}
+            onAutoToEnd={() => finish(autoToEnd(config, plan, life))}
             onPause={() => leave(true)}
             onQuit={() => leave(false)}
             onNext={() => (isLastDay(config, life) ? finish(life) : step((s) => wakeUp(config, s)))}

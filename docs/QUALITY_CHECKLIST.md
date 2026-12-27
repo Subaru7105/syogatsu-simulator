@@ -25,7 +25,7 @@ Updated 2026-12-27 for the day-by-day life (PRODUCT_SPEC section 0).
 - [x] Choices never move vertically during a day; the button to the next morning is visible without scrolling.
 - [x] The browser's back action returns to the title and keeps the plan or the unfinished run.
 - [x] A double tap does not trigger the next choice by accident.
-- [x] The rest of a day can be played automatically.
+- [x] The rest of a day can be played automatically; from any night but the last, so can all remaining days.
 - [x] A run can be paused and resumed unchanged, also after a reload, or quit without a record; a broken save is ignored.
 
 ## 3. Scoring and result

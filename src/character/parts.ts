@@ -1,6 +1,6 @@
 import type { Avatar } from '../domain/avatar'
 
-// キャラクターの部品。横16×縦20マスの同じ位置に、顔→表情→服→髪→めがね→持ち物の順に重ねる。
+// キャラクターの部品。横16×縦20マスの同じ位置に、顔→レンズ→表情→服→髪→めがねの枠→持ち物の順に重ねる。
 // 1文字が1マス。「.」は下の絵を残し、「_」は消す。小文字が基本の色、大文字がその影。光は左上から当てる。
 // s,S,p=肌とほお  h,H=髪  o,O=服  k=輪郭。ほかの文字は FIXED か、持ち物ごとの色。
 
@@ -8,7 +8,7 @@ import type { Avatar } from '../domain/avatar'
 export type Layer = Record<number, string>
 type Palette = Record<string, string>
 
-const FIXED: Palette = { k: '#16161c', w: '#f6ead2', n: '#2a2a33', y: '#e6bb58', r: '#c23b45', d: '#4a3530', j: '#4b5570', m: '#b5463f', a: '#f39a32', G: '#8a5227' }
+const FIXED: Palette = { k: '#16161c', w: '#f6ead2', n: '#2a2a33', y: '#e6bb58', r: '#c23b45', d: '#4a3530', j: '#4b5570', m: '#b5463f', a: '#f39a32' }
 
 /** 基本、影、ほお */
 const SKIN: Record<Avatar['skin'], [string, string, string]> = {
@@ -223,12 +223,19 @@ const HAIR_STYLE: Record<Avatar['hairStyle'], Layer> = {
   },
 }
 
+/** 枠は上だけ。目を囲むと、濃い肌で仮面のように見える */
 const GLASSES: Layer = {
-  6: '....GGG..GGG....',
-  7: '....G.GGGG.G....',
-  8: '....G.G..G.G....',
-  9: '....GGG..GGG....',
+  6: '....kkk..kkk....',
+  7: '.......kk.......',
 }
+/** 光るレンズ。目を薄めないよう、表情より下に敷く */
+const LENS: Layer = {
+  7: '....LLL..LLL....',
+  8: '....LLL..LLL....',
+}
+/** レンズ越しの肌の色 */
+const throughLens = (skin: string) =>
+  '#' + [1, 3, 5].map((i) => Math.round((parseInt(skin.slice(i, i + 2), 16) + parseInt('e8f4ff'.slice(i - 1, i + 1), 16)) / 2).toString(16).padStart(2, '0')).join('')
 
 const ITEM: Record<Avatar['item'], { rows: Layer; colors: Palette }> = {
   none: { rows: {}, colors: {} },
@@ -303,11 +310,11 @@ export function compose(avatar: Avatar, pose: Layer = {}): Grid {
     }
   }
   lay(HEAD)
+  if (avatar.glasses === 'on') lay(LENS, { L: throughLens(s) })
   lay(FACE[avatar.face])
   lay(WEAR[avatar.wear])
   lay(HAIR_STYLE[avatar.hairStyle])
-  // 濃い肌では茶色の枠が埋もれるので、明るい金色にする
-  if (avatar.glasses === 'on') lay(GLASSES, ['tan', 'brown', 'deep'].includes(avatar.skin) ? { G: '#e6bb58' } : {})
+  if (avatar.glasses === 'on') lay(GLASSES)
   lay(ITEM[avatar.item].rows, ITEM[avatar.item].colors)
   lay(pose)
   return grid

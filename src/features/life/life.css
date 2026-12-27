@@ -277,6 +277,14 @@
   color: #fff;
   text-align: center;
 }
+/* 小さい画面でも、下のボタンまで見えるようにする */
+@media (max-height: 700px) {
+  .night {
+    --dot: 5px;
+    gap: 10px;
+    padding-block: 12px;
+  }
+}
 .night :focus-visible {
   outline-color: #fff;
 }
@@ -315,6 +323,11 @@
 .night-late {
   color: #f0d196;
   font-size: 0.875rem;
+}
+.night-more {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
 }
 /* その日の記録が長くても、次へ進むボタンはいつも見えている */
 .night .primary {

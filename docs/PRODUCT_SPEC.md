@@ -44,6 +44,7 @@ At the user's request the instant simulation became a day-by-day life the player
 - From 21:00 `寝る` appears. From 23:00 the choices become the plan item, staying up late (`夜更かし`) and `寝る`. At 27:00 the character falls asleep.
 - Plan items not finished before midnight are lost. This has no score penalty.
 - `今日はおまかせで進める` plays the rest of the day automatically.
+- `最後までおまかせ` on the night screen plays all remaining days the same way and goes to the result. It is not on the day screen, where a mistaken tap would end the whole run.
 
 **Gauges** — stamina (体力) and spirit (精神力), 0–100, carried over between days
 - Below 30 stamina, tiring actions take 25% longer. Below 30 spirit, they use 50% more stamina.

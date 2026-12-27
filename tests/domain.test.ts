@@ -3,7 +3,7 @@ import { GAME_CONFIG } from '../src/config/gameConfig'
 import { explainResult, nextTimeSavingIdea } from '../src/domain/feedback'
 import { formatClock, formatDate, formatDelta, formatMinutes, formatYen } from '../src/domain/format'
 import { addRun, MAX_RUNS, parseRuns, toPastRun } from '../src/domain/history'
-import { autoDay, choicesFor, choose, isLastDay, remainingTasks, resultOf, startLife, wakeUp } from '../src/domain/life'
+import { autoDay, autoToEnd, choicesFor, choose, isLastDay, remainingTasks, resultOf, startLife, wakeUp } from '../src/domain/life'
 import { addTask, INITIAL_PLAN, isPreset, isSamePlan, modeOf, parsePlan, searchTemplates, setTaskMode, tasksOf } from '../src/domain/plan'
 import { availableMinutes, summarizePlan } from '../src/domain/planSummary'
 import { AVATAR_PRESETS, optionsOf, PART_IDS, type Avatar } from '../src/domain/avatar'
@@ -106,6 +106,18 @@ describe('休みの期間', () => {
     expect(movePeriod(period, 'to', '2026-12-29')).toEqual({ from: period.from, to: period.from })
     expect(['2026-12-28', '2026-12-31', '2027-01-02', '2027-01-05'].map((d) => nearestEnd(GAME_CONFIG, period, d))).toEqual(['from', 'from', 'to', 'to'])
     for (const bad of [null, 'x', {}, { from: '2026-12-27', to: '2027-01-03' }, { from: '2027-01-03', to: '2026-12-30' }]) expect(parsePeriod(GAME_CONFIG, bad)).toEqual(period)
+  })
+})
+
+describe('最後までおまかせ', () => {
+  it('昼からでも夜からでも、1日ずつおまかせにしたときと同じ結果で終わる', () => {
+    const noon = startLife(C, 7)
+    const night = autoDay(C, buyAll, noon)
+    const end = wholeLife(buyAll, 7)
+    expect(end.records).toHaveLength(C.days.length)
+    expect(autoToEnd(C, buyAll, noon)).toEqual(end)
+    expect(autoToEnd(C, buyAll, night)).toEqual(end)
+    expect(autoToEnd(C, buyAll, end)).toEqual(end)
   })
 })
 

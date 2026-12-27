@@ -15,6 +15,8 @@ interface Props {
   state: LifeState
   onChoose: (choiceId: string) => void
   onAuto: () => void
+  /** 残りの日をすべておまかせにして、結果へ進む */
+  onAutoToEnd: () => void
   onNext: () => void
   /** 続きを残して、タイトルへ戻る */
   onPause: () => void
@@ -168,7 +170,7 @@ function ChoiceButton({ choice, start, disabled, onClick }: { choice: Choice; st
   )
 }
 
-function Night({ config, state, onNext, onPause, onQuit }: Props) {
+function Night({ config, state, onNext, onAutoToEnd, onPause, onQuit }: Props) {
   const day = config.days[state.dayIndex]!
   const night = state.records.at(-1)!
   const last = isLastDay(config, state)
@@ -214,7 +216,15 @@ function Night({ config, state, onNext, onPause, onQuit }: Props) {
       <button type="button" className="primary" onClick={onNext}>
         {last ? `${formatDays(config.days.length)}の結果を見る` : `${state.dayIndex + 2}日目の朝へ`}
       </button>
-      <LeaveButton onPause={onPause} onQuit={onQuit} />
+      {/* 昼の画面には置かない。「今日はおまかせ」と押し間違えると、残りの日が一度に終わってしまう */}
+      <div className="night-more">
+        <LeaveButton onPause={onPause} onQuit={onQuit} />
+        {!last && (
+          <button type="button" className="text-button" onClick={onAutoToEnd}>
+            最後までおまかせ
+          </button>
+        )}
+      </div>
     </div>
   )
 }

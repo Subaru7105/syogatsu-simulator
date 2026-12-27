@@ -389,6 +389,25 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       expect(warned).toBeGreaterThan(0)
     })
 
+    test('夜に「最後までおまかせ」を押すと、残りの日が進んで結果と記録に残る', async ({ page }) => {
+      const rest = page.getByRole('button', { name: '最後までおまかせ' })
+      await start(page)
+      await begin(page)
+      await expect(rest).toHaveCount(0)
+      await autoDay(page)
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: `test-results/shots/${screen}-night-first.png` })
+      if (screen !== 'landscape') await expect(rest).toBeInViewport({ ratio: 1 })
+      await rest.click()
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('この5日間の満足度')
+      for (const date of DATES) await expect(page.getByRole('list', { name: `${date}にしたこと` })).toBeVisible()
+      // 終わった回なので、「続きから」は出ず、記録に1件だけ残る
+      await page.goto('/')
+      await expect(page.getByRole('button', { name: /^続きから/ })).toHaveCount(0)
+      await page.getByRole('button', { name: 'これまでの記録を見る' }).click()
+      await expect(page.locator('.history summary')).toHaveCount(1)
+    })
+
     test('途中で中断すると続きから遊べ、終了すると残らない', async ({ page }) => {
       const resume = page.getByRole('button', { name: /^続きから/ })
       const leave = page.getByRole('button', { name: '中断・終了' })

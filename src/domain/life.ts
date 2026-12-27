@@ -241,6 +241,13 @@ export function autoDay(config: GameConfig, plan: Plan, state: LifeState): LifeS
   return next
 }
 
+/** 残りの日を、最終日の夜まで「おまかせ」で進める */
+export function autoToEnd(config: GameConfig, plan: Plan, state: LifeState): LifeState {
+  let next = autoDay(config, plan, state)
+  while (!isLastDay(config, next)) next = autoDay(config, plan, wakeUp(config, next))
+  return next
+}
+
 export function resultOf(config: GameConfig, state: LifeState): LifeResult {
   const axisScores = Object.fromEntries(
     AXES.map((axis) => [axis, Math.min(100, (state.earned[axis] / config.targetMinutes[axis]) * 100)]),
