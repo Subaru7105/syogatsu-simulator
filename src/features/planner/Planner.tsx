@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Guide, type Expression } from '../../character/Character'
-import { formatDate, formatMinutes, formatProfile } from '../../domain/format'
+import { formatDate, formatMinutes, formatProfile, formatYen } from '../../domain/format'
 import type { DayPlan, GameConfig, Plan, PlanSummary, Profile, TaskMode } from '../../domain/types'
+import { INITIAL_PLAN } from '../../domain/plan'
+import type { PlanStyle } from '../../state/planStorage'
 import { AddTaskDialog } from './AddTaskDialog'
 import { DayTabs } from './DayTabs'
 import { PlanTotals } from './PlanTotals'
+import { RoughPlan } from './RoughPlan'
 import { TaskCard } from './TaskCard'
 import './planner.css'
 
@@ -12,21 +15,26 @@ interface Props {
   config: GameConfig
   profile: Profile
   plan: Plan
+  /** こまかく決めた予定。なければnull */
+  ownPlan: Plan | null
+  style: PlanStyle
   summary: PlanSummary
   onChange: (taskId: string, mode: TaskMode) => void
   onAdd: (templateId: string, day: string) => void
-  onReset: () => void
+  onStyle: (style: PlanStyle) => void
+  onReplace: (plan: Plan) => void
   onRun: () => void
 }
 
-function guideFor(summary: PlanSummary): [Expression, string] {
-  if (summary.remainingYen < 0) return ['surprised', '所持金は超えてるね。でも、このまま試してもいいよ。']
+function guideFor(summary: PlanSummary, style: PlanStyle): [Expression, string] {
+  if (summary.remainingYen < 0) return ['surprised', `${formatYen(-summary.remainingYen)}の借金になるね。精神力が下がるよ。`]
+  if (style === 'rough') return ['neutral', 'どんな5日間にする？ 当日の気分で変えてもいいよ。']
   if (summary.timeSavingTasks.length > 0) return ['smile', '空いた時間は、ぜんぶ自分のものだよ。']
   if (summary.skippedTasks.length > 0) return ['neutral', 'うん。やらないって決めるのも、いいと思う。']
   return ['thinking', 'これ、誰かにお願いしてもいいんじゃない？']
 }
 
-export function Planner({ config, profile, plan, summary, onChange, onAdd, onReset, onRun }: Props) {
+export function Planner({ config, profile, plan, ownPlan, style, summary, onStyle, onReplace, onChange, onAdd, onRun }: Props) {
   const panel = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState(0)
   const [adding, setAdding] = useState(false)
@@ -50,7 +58,7 @@ export function Planner({ config, profile, plan, summary, onChange, onAdd, onRes
     if (panel.current && panel.current.getBoundingClientRect().top < 0) panel.current.scrollIntoView({ block: 'start' })
   }, [selected])
 
-  const [expression, line] = guideFor(summary)
+  const [expression, line] = guideFor(summary, style)
   const changed = Object.keys(plan).length > 0
   return (
     <div className="planner">
@@ -59,28 +67,45 @@ export function Planner({ config, profile, plan, summary, onChange, onAdd, onRes
           <h1 tabIndex={-1}>5日間のプラン</h1>
           <p className="num">{formatProfile(profile)}</p>
         </div>
-        {changed && (
-          <button type="button" className="text-button" onClick={onReset}>
-            初期プランに戻す
+        <div className="style-switch" role="group" aria-label="計画の決め方">
+          <button type="button" aria-pressed={style === 'rough'} onClick={() => onStyle('rough')}>
+            ざっくり
           </button>
-        )}
+          <button type="button" aria-pressed={style === 'detail'} onClick={() => onStyle('detail')}>
+            こまかく
+          </button>
+        </div>
       </header>
 
-      <DayTabs days={summary.days} selected={selected} onSelect={setSelected} />
+      {style === 'rough' ? (
+        <div className="rough">
+          <Guide expression={expression}>{line}</Guide>
+          <RoughPlan config={config} plan={plan} ownPlan={ownPlan} summary={summary} onReplace={onReplace} />
+        </div>
+      ) : (
+        <>
+          <DayTabs days={summary.days} selected={selected} onSelect={setSelected} />
 
-      <div className="day-panel" id="day-panel" role="tabpanel" aria-labelledby={`tab-${day.date}`} ref={panel}>
-        <Guide expression={expression}>{line}</Guide>
-        <Day
-          key={day.date}
-          day={day}
-          config={config}
-          onChange={(id, mode) => {
-            if (mode === 'skip' && day.tasks.some((t) => t.task.id === id && t.task.added)) focusNext.current = '[data-add]'
-            onChange(id, mode)
-          }}
-          onAdd={() => setAdding(true)}
-        />
-      </div>
+          <div className="day-panel" id="day-panel" role="tabpanel" aria-labelledby={`tab-${day.date}`} ref={panel}>
+            <Guide expression={expression}>{line}</Guide>
+            <Day
+              key={day.date}
+              day={day}
+              config={config}
+              onChange={(id, mode) => {
+                if (mode === 'skip' && day.tasks.some((t) => t.task.id === id && t.task.added)) focusNext.current = '[data-add]'
+                onChange(id, mode)
+              }}
+              onAdd={() => setAdding(true)}
+            />
+            {changed && (
+              <button type="button" className="text-button" onClick={() => onReplace(INITIAL_PLAN)}>
+                初期プランに戻す
+              </button>
+            )}
+          </div>
+        </>
+      )}
 
       {adding && (
         <AddTaskDialog

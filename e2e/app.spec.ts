@@ -1,10 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
-const start = async (page: Page) => {
+const start = async (page: Page, style: 'ざっくり' | 'こまかく' = 'こまかく') => {
   await page.goto('/')
   await page.getByRole('button', { name: '正月休みをシミュレーション' }).click()
   await expect(page.getByRole('heading', { name: '5日間のプラン' })).toBeFocused()
+  await page.getByRole('button', { name: style, exact: true }).click()
 }
 const begin = (page: Page) => page.getByRole('button', { name: 'この予定で1日目をはじめる' }).click()
 const openDay = (page: Page, date: string) => page.getByRole('tab', { name: date }).click()
@@ -14,7 +15,7 @@ const profile = (page: Page) => page.locator('.planner-head p')
 /** ランダムに決まった所持金から費用を引いた、合計欄の表示 */
 const moneyAfter = async (page: Page, cost: number) => {
   const left = Number((await profile(page).textContent())!.split('¥')[1]!.replace(',', '')) - cost
-  return `${left < 0 ? 'オーバー' : ''}¥${Math.abs(left).toLocaleString('ja-JP')}`
+  return `${left < 0 ? '借金' : ''}¥${Math.abs(left).toLocaleString('ja-JP')}`
 }
 const choices = (page: Page) => page.getByRole('list', { name: '何をする？' }).getByRole('button')
 const clock = (page: Page) => page.getByRole('timer')
@@ -90,6 +91,59 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       // 21歳なので、「急に模様替えしたい」の代わりに若い人の出来事が出る
       await expect(choices(page).filter({ hasText: '予定外' })).toContainText('棚を自作してみる')
       await page.screenshot({ path: `test-results/shots/${screen}-male-life.png` })
+    })
+
+    test('最初はざっくり選ぶだけで始められ、こまかく決めた予定にも戻せる', async ({ page }) => {
+      await page.goto('/')
+      await page.getByRole('button', { name: '正月休みをシミュレーション' }).click()
+      const preset = (name: string) => page.getByRole('list', { name: '5日間の過ごし方' }).getByRole('button', { name })
+      await expect(preset('いつもどおり')).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.getByRole('tab')).toHaveCount(0)
+      await preset('お金で時間を買う').click()
+      await expect(preset('お金で時間を買う')).toHaveAttribute('aria-pressed', 'true')
+      await expect(page.locator('.outline')).toContainText('掃除代行に頼む')
+      await expect(totals(page)).toContainText(await moneyAfter(page, 21_000))
+
+      // こまかくに切り替えると、選んだ過ごし方の続きから直せる
+      await page.getByRole('button', { name: 'こまかく', exact: true }).click()
+      await page.getByRole('button', { name: '趣味の時間を今回はやめる' }).click()
+      await page.getByRole('button', { name: 'ざっくり', exact: true }).click()
+      await expect(preset('自分で決めた予定')).toHaveAttribute('aria-pressed', 'true')
+      await preset('のんびり休む').click()
+      await expect(page.locator('.outline')).toContainText('日帰り温泉')
+      await preset('自分で決めた予定').click()
+      await expect(totals(page)).toContainText(await moneyAfter(page, 20_500))
+
+      // 決め方は、読み直しても残る
+      await page.getByRole('button', { name: 'こまかく', exact: true }).click()
+      await page.goto('/')
+      await page.getByRole('button', { name: '正月休みをシミュレーション' }).click()
+      await expect(page.getByRole('tab')).toHaveCount(5)
+    })
+
+    test('所持金を超えると借金になり、精神力が下がることを示す', async ({ page }) => {
+      // 所持金¥9,000の人
+      await page.addInitScript(() => (Math.random = () => 0.1))
+      await start(page, 'ざっくり')
+      await expect(totals(page)).toContainText('借金¥5,000')
+      await expect(page.getByText('¥5,000の借金になるね。')).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: `test-results/shots/${screen}-debt-rough.png` })
+      await begin(page)
+      for (let day = 1; day <= 2; day++) {
+        await autoDay(page)
+        await page.getByRole('button', { name: `${day + 1}日目の朝へ` }).click()
+      }
+      // ここまでで¥8,500。初詣の¥1,500で足りなくなる
+      await expect(choices(page).first()).toContainText('借金になる')
+      await choices(page).first().click()
+      await expect(page.getByText('借金中：寝ても精神力が戻りにくい')).toBeVisible()
+      await expect(page.locator('.life-money')).toHaveText('借金 ¥1,000')
+      await expect(choices(page).last()).toHaveAttribute('aria-disabled', 'false')
+      await page.screenshot({ path: `test-results/shots/${screen}-debt-life.png` })
+      expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id} ${v.nodes[0]?.html}`)).toEqual([])
+      await autoDay(page)
+      await expect(page.getByText('借金が気になって、精神力があまり回復しなかった')).toBeVisible()
     })
 
     test('選ぶと時計が進み、夜は寝るか夜更かしを選べる', async ({ page }) => {
@@ -266,6 +320,8 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await check('landing')
       await start(page)
       await check('planner')
+      await page.getByRole('button', { name: 'ざっくり', exact: true }).click()
+      await check('rough')
       await begin(page)
       await expect(choices(page).last()).toHaveAttribute('aria-disabled', 'false')
       if (screen !== 'landscape') await expect(choices(page).last()).toBeInViewport({ ratio: 1 })

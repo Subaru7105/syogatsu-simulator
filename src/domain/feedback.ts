@@ -23,7 +23,7 @@ export function explainResult(plan: PlanSummary, result: LifeResult): string[] {
   if (result.undone.length > 0) lines.push(`予定のうち${result.undone.length}個は、できませんでした。それも正月です。`)
   if (result.lateNights > 0) lines.push(`夜更かしは${result.lateNights}日。そのぶん、翌朝の回復が減りました。`)
   if (result.remainingYen < 0) {
-    lines.push(`所持金を${formatYen(-result.remainingYen)}オーバーしました。点数は下がりません。払う価値があったかは、自分しだいです。`)
+    lines.push(`${formatYen(-result.remainingYen)}の借金が残りました。気がかりなぶん、精神力が下がりました。`)
   }
   return lines
 }

@@ -3,7 +3,7 @@ import { GAME_CONFIG as C } from '../src/config/gameConfig'
 import { explainResult, nextTimeSavingIdea } from '../src/domain/feedback'
 import { formatClock, formatDate, formatDelta, formatMinutes, formatYen } from '../src/domain/format'
 import { autoDay, choicesFor, choose, isLastDay, remainingTasks, resultOf, startLife, wakeUp } from '../src/domain/life'
-import { addTask, INITIAL_PLAN, modeOf, parsePlan, searchTemplates, setTaskMode, tasksOf } from '../src/domain/plan'
+import { addTask, INITIAL_PLAN, isPreset, isSamePlan, modeOf, parsePlan, searchTemplates, setTaskMode, tasksOf } from '../src/domain/plan'
 import { availableMinutes, summarizePlan } from '../src/domain/planSummary'
 import { drawProfile, withProfile } from '../src/domain/profile'
 import type { GameConfig, LifeState, Plan } from '../src/domain/types'
@@ -18,6 +18,51 @@ const wholeLife = (plan: Plan, seed: number, config = C) => {
   while (!isLastDay(config, s)) s = autoDay(config, plan, wakeUp(config, s))
   return s
 }
+
+describe('ざっくり決める過ごし方', () => {
+  it('どれも使える予定だけでできていて、どの日も1日に収まる', () => {
+    for (const { title, plan } of C.presets) {
+      expect(isSamePlan(parsePlan(C, plan), plan), title).toBe(true)
+      expect(summarizePlan(C, plan).days.map((d) => d.overrunMinutes), title).toEqual([0, 0, 0, 0, 0])
+    }
+    expect(isSamePlan(C.presets[0]!.plan, INITIAL_PLAN)).toBe(true)
+  })
+  it('所持金がいちばん少ない人でも、借金せずに選べるものがある', () => {
+    expect(Math.min(...C.presets.map((p) => summarizePlan(C, p.plan).costYen))).toBeLessThanOrEqual(C.profile.moneyYen[0])
+  })
+  it('足した順番が違っても同じプランで、1つでも変えると別のプランになる', () => {
+    const { plan } = C.presets[1]!
+    expect(isPreset(C, Object.fromEntries(Object.entries(plan).reverse()))).toBe(true)
+    expect(isPreset(C, { ...plan, cooking: 'skip' })).toBe(false)
+  })
+})
+
+describe('借金', () => {
+  const poor = withProfile(C, { age: 30, gender: 'female', moneyYen: 1_500 })
+  const shopping = (config: GameConfig, s: LifeState) => choicesFor(config, { cleaning: 'skip' }, s).find((c) => c.kind === 'plan')!
+  it('新しく借りた分だけ、精神力が余計に下がる', () => {
+    expect(shopping(C, at())).toMatchObject({ id: 'shopping', debtYen: 0, spirit: -10 })
+    // ¥3,500のうち¥2,000が借金
+    expect(shopping(poor, at())).toMatchObject({ debtYen: 2_000, spirit: -18 })
+    expect(choose(poor, { cleaning: 'skip' }, at(), 'shopping').spirit).toBe(70 - 18)
+    // すでに借金があれば、全額が新しい借金
+    expect(shopping(poor, at({ spentYen: 5_000 }))).toMatchObject({ debtYen: 3_500, spirit: -24 })
+  })
+  it('お金を使わない行動は変わらず、休むことはいつでもできる', () => {
+    const rest = choicesFor(poor, {}, at({ spentYen: 90_000, spirit: 0 })).find((c) => c.kind === 'rest')!
+    expect(rest).toMatchObject({ debtYen: 0, blocked: null })
+    expect(rest.spirit).toBeGreaterThan(0)
+  })
+  it('借金を抱えて寝ると、精神力の回復が減る。体力は変わらない', () => {
+    const night = (spentYen: number) => choose(C, {}, at({ clock: 22 * 60, stamina: 20, spirit: 40, spentYen }), 'sleep').records[0]!.after
+    expect(night(C.budgetYen)).toEqual({ stamina: 85, spirit: 60 })
+    expect(night(C.budgetYen + 1)).toEqual({ stamina: 85, spirit: 50 })
+  })
+  it('所持金が最少で、いちばんお金のかかる過ごし方でも、5日間を最後まで暮らせる', () => {
+    const least = withProfile(C, { age: 30, gender: 'female', moneyYen: C.profile.moneyYen[0] })
+    for (let seed = 0; seed < 20; seed++) expect(wholeLife(buyAll, seed, least).records).toHaveLength(5)
+  })
+})
 
 describe('主人公', () => {
   const people = Array.from({ length: 4000 }, (_, i) => drawProfile(C, i * 7919 + 1))
@@ -58,7 +103,7 @@ describe('主人公', () => {
     // 両方を付けると、年齢によって性別の内容が隠れてしまう
     expect(C.activities.filter((a) => a.byAge && a.byGender)).toEqual([])
   })
-  it('所持金は残りの額だけに効き、点数は変えない', () => {
+  it('借金をしない範囲なら、所持金が違っても点数は同じ', () => {
     const rich = withProfile(C, { age: 20, gender: 'male', moneyYen: 40_000 })
     expect(summarizePlan(rich, {}).remainingYen).toBe(26_000)
     expect(resultOf(rich, wholeLife({}, 1, rich)).overallScore).toBe(resultOf(C, wholeLife({}, 1)).overallScore)
@@ -325,7 +370,7 @@ describe('講評', () => {
   const say = (plan: Plan, s: LifeState) => explainResult(summarizePlan(C, plan), resultOf(C, s)).join('\n')
   it('買った時間、予算超過を説明する', () => {
     expect(say({ cleaning: 'timeSaving' }, wholeLife({ cleaning: 'timeSaving' }, 1))).toContain('「大掃除」に¥3,000を足して、3時間30分を買いました。')
-    expect(say({}, { ...wholeLife({}, 1), spentYen: 20_000 })).toContain('¥2,000オーバー')
+    expect(say({}, { ...wholeLife({}, 1), spentYen: 20_000 })).toContain('¥2,000の借金')
   })
   it('できなかった予定を、買ったことにしない', () => {
     const plan: Plan = { cleaning: 'timeSaving' }

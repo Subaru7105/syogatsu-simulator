@@ -14,9 +14,13 @@ At the user's request the instant simulation became a day-by-day life the player
 
 **Flow:** landing → decide the five-day plan → live days 1–5 → result. The plan can still be started without changing anything.
 
-**Protagonist** — age (20–39), gender (female / male) and money on hand (¥8,000–¥40,000 in ¥1,000 steps) are drawn at random, independently, each time the game is started from the landing screen. Money on hand replaces the fixed ¥18,000 budget; gender changes the sprite and three other surprise events; age changes five of the ten surprise events (20–25 / 26–32 / 33–39). All variants share the same numbers, so none of the three affects the score. `1つ変えて再挑戦` keeps the person so plans can be compared; `別の人で遊ぶ` draws a new one and keeps the plan.
+**Protagonist** — age (20–39), gender (female / male) and money on hand (¥8,000–¥40,000 in ¥1,000 steps) are drawn at random, independently, each time the game is started from the landing screen. Money on hand replaces the fixed ¥18,000 budget; gender changes the sprite and three other surprise events; age changes five of the ten surprise events (20–25 / 26–32 / 33–39). All variants share the same numbers, so age and gender never affect the score; money matters only through debt. `1つ変えて再挑戦` keeps the person so plans can be compared; `別の人で遊ぶ` draws a new one and keeps the plan.
 
-**Planning screen** — date tabs (12/30–1/3) stay at the top and show one day at a time. A day over its available time is marked `時間超過` on its tab. The time bar names each part and its length inside the bar (`食事・身支度` / `予定` / `自由時間`); short parts keep enough width for the text, so lengths are approximate. The bottom totals cover all five days, with axis names inside their meters.
+**Planning style** — a switch in the plan header chooses `ざっくり` (first-time default: pick one of five ways to spend the holiday) or `こまかく` (day tabs, one item at a time). It can be changed at any time, both edit the same plan, and the choice is remembered. A plan edited by hand stays available as `自分で決めた予定` until the page is closed.
+
+**Debt** — spending beyond the money on hand is allowed but becomes debt. Each newly borrowed ¥1,000 lowers spirit by 4 on that action (shown beforehand), and sleeping in debt restores 10 less spirit. The score has no direct deduction.
+
+**Planning screen (`こまかく`)** — date tabs (12/30–1/3) stay at the top and show one day at a time. A day over its available time is marked `時間超過` on its tab. The time bar names each part and its length inside the bar (`食事・身支度` / `予定` / `自由時間`); short parts keep enough width for the text, so lengths are approximate. The bottom totals cover all five days, with axis names inside their meters.
 
 **Adding plan items** — a wide `＋` button under each day opens a dialog with a searchable catalogue. An item can be added once per day, supports the same options as other items, and can be removed. Free-text items are still out of scope; a link to a Google Form lets players request missing ones (`src/config/links.ts`).
 
@@ -35,7 +39,7 @@ At the user's request the instant simulation became a day-by-day life the player
 - An action the gauges cannot pay for is shown but cannot be chosen, with the reason. A restful choice is always possible.
 - Sleep restores +65 stamina / +20 spirit. Each hour past midnight removes 15 / 6 of that and delays waking by 30 minutes.
 
-**Score** — still the mean of five axes, from minutes actually spent. Targets: rest 1,600 / hobby 800 / achievement 480 / relationship 660 / health 420. Only chosen rest counts as rest. Money, skipped items and staying up are never penalised directly.
+**Score** — still the mean of five axes, from minutes actually spent. Targets: rest 1,600 / hobby 800 / achievement 480 / relationship 660 / health 420. Only chosen rest counts as rest. Money, skipped items and staying up never deduct points directly; debt and staying up act through the gauges.
 
 **Reproducibility** — the offered choices come from a seed. The same seed, plan and choices give the same result.
 

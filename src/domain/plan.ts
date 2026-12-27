@@ -41,6 +41,12 @@ export function setTaskMode(config: GameConfig, plan: Plan, taskId: string, mode
   return { ...plan, [taskId]: mode }
 }
 
+/** 足した順番が違っても、中身が同じなら同じプラン */
+export const isSamePlan = (a: Plan, b: Plan) =>
+  Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([id, mode]) => Object.hasOwn(b, id) && b[id] === mode)
+
+export const isPreset = (config: GameConfig, plan: Plan) => config.presets.some((p) => isSamePlan(p.plan, plan))
+
 /** 保存データなど、信用できない値から使える選択だけを取り出す */
 export function parsePlan(config: GameConfig, value: unknown): Plan {
   if (typeof value !== 'object' || value === null) return INITIAL_PLAN

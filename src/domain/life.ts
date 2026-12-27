@@ -72,16 +72,20 @@ export function remainingTasks(config: GameConfig, plan: Plan, state: LifeState)
 export const isTired = (config: GameConfig, g: Gauges) => g.stamina < config.life.tired.below
 export const isGloomy = (config: GameConfig, g: Gauges) => g.spirit < config.life.gloomy.below
 
-/** いまの体調を、行動の重さに反映する。休む行動は変わらない */
-function withCondition(config: GameConfig, state: LifeState, base: Omit<Choice, 'blocked'>): Choice {
+export const debtOf = (config: GameConfig, spentYen: number) => Math.max(0, spentYen - config.budgetYen)
+
+/** いまの体調と借金を、行動の重さに反映する。お金のかからない休む行動は変わらない */
+function withCondition(config: GameConfig, state: LifeState, base: Omit<Choice, 'blocked' | 'debtYen'>): Choice {
   let { minutes, stamina } = base
+  const debtYen = Math.max(0, debtOf(config, state.spentYen + base.costYen) - debtOf(config, state.spentYen))
+  const spirit = base.spirit - Math.round((debtYen / 1000) * config.life.debt.spiritPer1000Yen)
   if (stamina < 0) {
     if (isTired(config, state)) minutes = Math.ceil((minutes * config.life.tired.minutesRate) / 5) * 5
     if (isGloomy(config, state)) stamina = Math.round(stamina * config.life.gloomy.staminaRate)
   }
   const blocked =
-    state.stamina + stamina < 0 ? '体力が足りない' : state.spirit + base.spirit < 0 ? '精神力が足りない' : null
-  return { ...base, minutes, stamina, blocked }
+    state.stamina + stamina < 0 ? '体力が足りない' : state.spirit + spirit < 0 ? '精神力が足りない' : null
+  return { ...base, minutes, stamina, spirit, debtYen, blocked }
 }
 
 const costOf = ({ minutes, costYen, stamina, spirit }: ActionCost): ActionCost => ({ minutes, costYen, stamina, spirit })
@@ -133,7 +137,7 @@ export function choicesFor(config: GameConfig, plan: Plan, state: LifeState): Ch
 
   const sleep: Choice = {
     id: 'sleep', kind: 'sleep', title: '今日はもう寝る', line: 'おやすみなさい。',
-    minutes: 0, costYen: 0, stamina: 0, spirit: 0, effects: {}, blocked: null,
+    minutes: 0, costYen: 0, stamina: 0, spirit: 0, effects: {}, debtYen: 0, blocked: null,
   }
   if (clock >= life.lateFrom) return [...planned1, ...offer('late', 2), sleep]
   const free = [...offer('rest', 1), ...offer('favorite', planned1.length > 0 ? 1 : 2)]
@@ -147,8 +151,9 @@ export function choicesFor(config: GameConfig, plan: Plan, state: LifeState): Ch
 function fallAsleep(config: GameConfig, plan: Plan, state: LifeState, message: string): LifeState {
   const { life } = config
   const lateHours = Math.max(0, state.clock - life.bedtime) / 60
+  const worry = { stamina: 0, spirit: debtOf(config, state.spentYen) > 0 ? life.debt.spiritPerNight : 0 }
   const recover = (gauge: keyof Gauges) =>
-    clamp(Math.round(state[gauge] + Math.max(0, life.sleep[gauge] - life.perLateHour[gauge] * lateHours)))
+    clamp(Math.round(state[gauge] + Math.max(0, life.sleep[gauge] - life.perLateHour[gauge] * lateHours - worry[gauge])))
   return {
     ...state,
     phase: 'asleep',
@@ -205,7 +210,7 @@ export function wakeUp(config: GameConfig, state: LifeState): LifeState {
     phase: 'awake',
     stamina,
     spirit,
-    message: night.sleptAt > config.life.bedtime ? 'うーん、まだ眠い……。夜更かしが効いてる。' : 'よく寝た。いい朝だ。',
+    message: night.sleptAt > config.life.bedtime ? 'うーん、まだ眠い……。夜更かしが効いてる。' : debtOf(config, state.spentYen) > 0 ? '借金のことが、頭をよぎる朝。' : 'よく寝た。いい朝だ。',
   })
 }
 

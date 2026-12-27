@@ -2,15 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { LookContext } from './character/look'
 import { GAME_CONFIG } from './config/gameConfig'
 import { autoDay, choose, isLastDay, resultOf, startLife, wakeUp } from './domain/life'
-import { addTask, INITIAL_PLAN, setTaskMode } from './domain/plan'
+import { addTask, INITIAL_PLAN, isPreset, setTaskMode } from './domain/plan'
 import { summarizePlan } from './domain/planSummary'
 import { drawProfile, withProfile } from './domain/profile'
-import type { LifeState } from './domain/types'
+import type { LifeState, Plan } from './domain/types'
 import { Landing } from './features/landing/Landing'
 import { Life } from './features/life/Life'
 import { Planner } from './features/planner/Planner'
 import { Result } from './features/result/Result'
-import { loadPlan, savePlan } from './state/planStorage'
+import { loadPlan, loadStyle, savePlan, saveStyle } from './state/planStorage'
 
 type Screen = 'landing' | 'planner' | 'life' | 'result'
 
@@ -19,6 +19,9 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31)
 export function App() {
   const [screen, setScreen] = useState<Screen>('landing')
   const [plan, setPlan] = useState(loadPlan)
+  /** 過ごし方を選ぶ前に、こまかく決めてあった予定。いつでも戻せるように取っておく */
+  const [ownPlan, setOwnPlan] = useState<Plan | null>(null)
+  const [style, setStyle] = useState(loadStyle)
   const [life, setLife] = useState<LifeState | null>(null)
   const [profile, setProfile] = useState(() => drawProfile(GAME_CONFIG, newSeed()))
   const config = useMemo(() => withProfile(GAME_CONFIG, profile), [profile])
@@ -29,6 +32,7 @@ export function App() {
   const shown = useRef(page)
 
   useEffect(() => savePlan(plan), [plan])
+  useEffect(() => saveStyle(style), [style])
   useEffect(() => {
     if (shown.current === page) return
     shown.current = page
@@ -40,6 +44,10 @@ export function App() {
   const begin = () => {
     setLife(startLife(config, newSeed()))
     setScreen('life')
+  }
+  const replacePlan = (next: Plan) => {
+    if (!isPreset(config, plan)) setOwnPlan(plan)
+    setPlan(next)
   }
   const meetSomeone = () => {
     setProfile(drawProfile(GAME_CONFIG, newSeed()))
@@ -55,10 +63,13 @@ export function App() {
             config={config}
             profile={profile}
             plan={plan}
+            ownPlan={isPreset(config, plan) ? ownPlan : plan}
+            style={style}
             summary={summary}
+            onStyle={setStyle}
+            onReplace={replacePlan}
             onAdd={(id, day) => setPlan((p) => addTask(config, p, id, day))}
             onChange={(id, mode) => setPlan((p) => setTaskMode(config, p, id, mode))}
-            onReset={() => setPlan(INITIAL_PLAN)}
             onRun={begin}
           />
         )}
@@ -77,10 +88,14 @@ export function App() {
             profile={profile}
             summary={summary}
             result={resultOf(config, life)}
-            onRetry={() => setScreen('planner')}
+            onRetry={() => {
+              // 「1つ変える」には、予定が1つずつ見えている必要がある
+              setStyle('detail')
+              setScreen('planner')
+            }}
             onNewPerson={meetSomeone}
             onReset={() => {
-              setPlan(INITIAL_PLAN)
+              replacePlan(INITIAL_PLAN)
               setScreen('planner')
             }}
           />

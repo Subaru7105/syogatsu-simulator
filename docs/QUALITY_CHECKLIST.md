@@ -6,9 +6,11 @@ Updated 2026-12-27 for the day-by-day life (PRODUCT_SPEC section 0).
 - [x] The landing screen shows the scenario and one primary CTA without scrolling on a 360×640 phone.
 - [x] No registration or data entry; a complete plan is ready and can be started unchanged.
 - [x] `時間を買う` appears only where supported; every item can be skipped and restored in one tap, without dialogs.
-- [x] Time, money and category totals update immediately; budget overage is a warning, not a penalty.
-- [x] Age, gender and money are random per start, shown on the plan and result screens, and never change the score.
+- [x] Time, money and category totals update immediately; going over the money on hand is shown as debt and never blocks starting.
+- [x] Age, gender and money are random per start, shown on the plan and result screens, and age and gender never change the score.
 - [x] Surprise events differ by age group and gender; the same seed gives the same score for everyone.
+- [x] `ざっくり` and `こまかく` can be switched at any time; hand-made plans are not lost by picking a preset.
+- [x] Debt lowers spirit as shown on the choice and reduces overnight recovery; resting is always possible.
 - [x] Date tabs switch the day by tap or arrow keys and stay visible; an over-full day is marked on its tab.
 - [x] Every bar says what it represents inside the bar, without clipped text at 360px.
 

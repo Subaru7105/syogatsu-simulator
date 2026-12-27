@@ -12,10 +12,81 @@
 .planner-head p {
   font-size: 0.8125rem;
 }
-.planner-head .text-button {
+.style-switch {
+  display: flex;
   flex-shrink: 0;
-  margin-right: -8px;
+  border: 2px solid var(--ink);
+}
+.style-switch button {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.style-switch button:hover {
+  background: #fff;
+}
+.style-switch [aria-pressed='true'],
+.style-switch [aria-pressed='true']:hover {
+  background: var(--ink);
+  color: #fff;
+}
+.rough {
+  display: grid;
+  gap: 16px;
+  padding: 16px 16px 32px;
+  border-top: 3px solid var(--ink);
+}
+.presets {
+  display: grid;
+  gap: 8px;
+}
+.presets button {
+  width: 100%;
+  min-height: 72px;
+  display: grid;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  background: #fff;
+  border: 2px solid var(--line);
+}
+.presets button:hover {
+  border-color: var(--muted);
+}
+.presets b {
+  font-size: 1.0625rem;
+}
+.presets strong {
+  color: var(--wine);
+}
+.presets [aria-pressed='true'],
+.presets [aria-pressed='true']:hover {
+  border-color: var(--ink);
+  box-shadow: inset 6px 0 0 var(--wine);
+  padding-left: 18px;
+}
+.rough h2 {
+  font: 400 1.125rem / 1.4 var(--display);
+}
+.outline {
   font-size: 0.875rem;
+}
+.outline div {
+  display: grid;
+  grid-template-columns: 3.2em 1fr;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.outline dt {
+  font-weight: 700;
+}
+.day-panel > .text-button {
+  justify-self: center;
 }
 .day-tabs {
   position: sticky;

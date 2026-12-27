@@ -34,7 +34,46 @@ export const GAME_CONFIG: GameConfig = {
     perLateHour: { stamina: 15, spirit: 6, wakeDelayMinutes: 30 },
     tired: { below: 30, minutesRate: 1.25 },
     gloomy: { below: 30, staminaRate: 1.5 },
+    debt: { spiritPer1000Yen: 4, spiritPerNight: 10 },
   },
+
+  // 「ざっくり」で選ぶ過ごし方。どの日も1日に収まるようにする
+  presets: [
+    { id: 'usual', title: 'いつもどおり', description: '家事も楽しみも、ほどほどに', plan: {} },
+    {
+      id: 'relax',
+      title: 'のんびり休む',
+      description: '大掃除や勉強はお休み。温泉でゆっくり',
+      plan: {
+        cleaning: 'skip', exercise: 'skip', learning: 'skip', 'week-prep': 'skip',
+        'nothing@2026-12-30': 'self', 'onsen@2027-01-02': 'self', 'nothing@2027-01-03': 'self',
+      },
+    },
+    {
+      id: 'fun',
+      title: '思いきり楽しむ',
+      description: '映画にゲームにカラオケ。遊びを優先',
+      plan: {
+        cleaning: 'skip', learning: 'skip',
+        'movie@2026-12-30': 'self', 'board-game@2027-01-01': 'self', 'karaoke@2027-01-03': 'self',
+      },
+    },
+    {
+      id: 'buy-time',
+      title: 'お金で時間を買う',
+      description: '家事は人に頼んで、自由時間を増やす',
+      plan: { cleaning: 'timeSaving', shopping: 'timeSaving', cooking: 'timeSaving', laundry: 'timeSaving' },
+    },
+    {
+      id: 'thrift',
+      title: 'お金をかけない',
+      description: '外出は控えて、家の楽しみを満喫',
+      plan: {
+        countdown: 'skip', gathering: 'skip', outing: 'skip',
+        'series@2026-12-31': 'self', 'video-call@2027-01-01': 'self', 'gaming@2027-01-02': 'self',
+      },
+    },
+  ],
 
   days: [
     { date: '2026-12-30', title: '年末の準備' },

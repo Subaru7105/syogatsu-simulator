@@ -47,7 +47,7 @@ function Day({ config, plan, state, onChoose, onAuto }: Props) {
         <GaugeBar label="体力" value={state.stamina} low={tired} />
         <GaugeBar label="精神力" value={state.spirit} low={gloomy} />
         <p className={`life-money num${budget < 0 ? ' is-over' : ''}`}>
-          {budget < 0 ? '所持金オーバー' : '残り'} <b>{formatYen(Math.abs(budget))}</b>
+          {budget < 0 ? '借金' : '残り'} <b>{formatYen(Math.abs(budget))}</b>
         </p>
       </header>
 
@@ -57,6 +57,7 @@ function Day({ config, plan, state, onChoose, onAuto }: Props) {
         <p>{state.message}</p>
         {tired && <p className="life-warning">へとへと：行動に時間がかかる</p>}
         {gloomy && <p className="life-warning">気が重い：体力を余分に使う</p>}
+        {budget < 0 && <p className="life-warning">借金中：寝ても精神力が戻りにくい</p>}
       </div>
 
       <ul className="choices" aria-label="何をする？">
@@ -114,7 +115,7 @@ function Scene({ config, clock, expression }: { config: GameConfig; clock: numbe
 }
 
 function ChoiceButton({ choice, start, disabled, onClick }: { choice: Choice; start: number; disabled: boolean; onClick: () => void }) {
-  const { kind, title, minutes, costYen, stamina, spirit, effects, blocked } = choice
+  const { kind, title, minutes, costYen, stamina, spirit, effects, debtYen, blocked } = choice
   const gains = AXES.filter((axis) => effects[axis])
   return (
     <button
@@ -137,6 +138,7 @@ function ChoiceButton({ choice, start, disabled, onClick }: { choice: Choice; st
             <span>体力{formatDelta(stamina)}</span>
             <span>精神力{formatDelta(spirit)}</span>
             {costYen !== 0 && <span>{costYen > 0 ? formatYen(costYen) : `${formatYen(-costYen)}もらう`}</span>}
+            {debtYen > 0 && <strong>借金になる</strong>}
             {gains.map((axis) => (
               <b key={axis}>{AXIS_LABELS[axis]}↑</b>
             ))}
@@ -190,6 +192,7 @@ function Night({ config, state, onNext }: Props) {
         </dl>
       )}
       {!last && night.sleptAt > config.life.bedtime && <p className="night-late">夜更かしで、回復が減って朝が遅くなった</p>}
+      {!last && state.spentYen > config.budgetYen && <p className="night-late">借金が気になって、精神力があまり回復しなかった</p>}
       <button type="button" className="primary" onClick={onNext}>
         {last ? '5日間の結果を見る' : `${state.dayIndex + 2}日目の朝へ`}
       </button>

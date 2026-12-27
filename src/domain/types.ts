@@ -122,6 +122,8 @@ export interface Choice extends ActionCost {
   title: string
   line: string
   effects: Partial<AxisMinutes>
+  /** この行動で新しく増える借金 */
+  debtYen: number
   /** 選べない理由。選べるならnull */
   blocked: string | null
 }
@@ -175,6 +177,14 @@ export interface LifeResult {
   lateNights: number
 }
 
+/** 「ざっくり」で選ぶ、5日間の過ごし方。中身は、ふつうのプラン */
+export interface PlanPreset {
+  id: string
+  title: string
+  description: string
+  plan: Plan
+}
+
 export type Gender = 'female' | 'male'
 
 /** 開始のたびにランダムで決まる、主人公の条件 */
@@ -188,6 +198,7 @@ export interface GameConfig {
   days: DayDefinition[]
   tasks: TaskDefinition[]
   extraTasks: TaskTemplate[]
+  presets: PlanPreset[]
   activities: Activity[]
   /** 5日間に使えるお金。遊ぶときは、ランダムに決まった所持金で置き換える */
   budgetYen: number
@@ -217,5 +228,7 @@ export interface GameConfig {
     tired: { below: number; minutesRate: number }
     /** 精神力が低いと、体力を余分に使う */
     gloomy: { below: number; staminaRate: number }
+    /** 借金は精神力を下げる。新しく借りた¥1,000ごとの減りと、借金を抱えて寝た夜の回復の減り */
+    debt: { spiritPer1000Yen: number; spiritPerNight: number }
   }
 }

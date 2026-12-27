@@ -77,7 +77,7 @@ export function Result({ profile, summary, result, onRetry, onNewPerson, onReset
             <dd>{formatYen(result.spentYen)}</dd>
           </div>
           <div className={over ? 'is-over' : undefined}>
-            <dt>{over ? '所持金オーバー' : '所持金の残り'}</dt>
+            <dt>{over ? '借金' : '所持金の残り'}</dt>
             <dd>{formatYen(Math.abs(result.remainingYen))}</dd>
           </div>
         </dl>

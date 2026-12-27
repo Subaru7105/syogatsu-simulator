@@ -112,6 +112,9 @@
   color: var(--wine);
   font-size: 0.8125rem;
 }
+.choice-meta strong {
+  color: var(--wine);
+}
 .choices {
   display: grid;
   gap: 8px;
