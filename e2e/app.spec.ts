@@ -7,6 +7,8 @@ const start = async (page: Page) => {
   await expect(page.getByRole('heading', { name: '5日間のプラン' })).toBeFocused()
 }
 const begin = (page: Page) => page.getByRole('button', { name: 'この予定で1日目をはじめる' }).click()
+const openDay = (page: Page, date: string) => page.getByRole('tab', { name: date }).click()
+const DATES = ['12/30', '12/31', '1/1', '1/2', '1/3']
 const totals = (page: Page) => page.getByRole('region', { name: 'プランの合計' })
 const choices = (page: Page) => page.getByRole('list', { name: '何をする？' }).getByRole('button')
 const clock = (page: Page) => page.getByRole('timer')
@@ -80,7 +82,7 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await start(page)
       const plus = page.getByRole('button', { name: '12/30に予定を追加' })
       const dialog = page.getByRole('dialog', { name: '12/30に予定を追加' })
-      await expect(page.getByRole('button', { name: /に予定を追加$/ })).toHaveCount(5)
+      await expect(page.getByRole('button', { name: /に予定を追加$/ })).toHaveCount(1)
       await plus.click()
       await expect(dialog).toBeInViewport({ ratio: 0.9 })
       // キーボードが一覧を隠さないよう、検索欄には自動で合わせない
@@ -151,20 +153,62 @@ for (const [screen, use] of Object.entries(SCREENS)) {
 
     test('予定はワンタップで変えて戻せ、読み直しても残り、壊れた保存でも始められる', async ({ page }) => {
       await start(page)
-      await expect(page.getByRole('button', { name: /の時間を買う/ })).toHaveCount(4)
-      await expect(page.getByRole('button', { name: /を今回はやめる$/ })).toHaveCount(12)
+      const skips = page.getByRole('button', { name: /を今回はやめる$/ })
+      const buys = page.getByRole('button', { name: /の時間を買う/ })
+      const undos = page.getByRole('button', { name: /を元に戻す$/ })
+      await expect(skips).toHaveCount(3)
       await page.getByRole('button', { name: /^大掃除の時間を買う/ }).click()
       await expect(totals(page)).toContainText('35時間')
       await expect(page.getByRole('button', { name: '大掃除を元に戻す' })).toBeFocused()
       await page.keyboard.press('Enter')
       await expect(totals(page)).toContainText('31時間30分')
-      for (let left = 4; left > 0; left--) await page.getByRole('button', { name: /の時間を買う/ }).first().click()
+      for (const [date, count] of [['12/30', 2], ['12/31', 1], ['1/3', 1]] as const) {
+        await openDay(page, date)
+        await expect(buys).toHaveCount(count)
+        for (let left = count; left > 0; left--) await buys.first().click()
+        await expect(undos).toHaveCount(count)
+      }
       await expect(totals(page)).toContainText('予算オーバー¥3,000')
       await start(page)
-      await expect(page.getByRole('button', { name: /を元に戻す$/ })).toHaveCount(4)
+      await expect(undos).toHaveCount(2)
       await page.evaluate(() => localStorage.setItem('syogatsu-simulation:plan:v1', '{broken'))
       await start(page)
-      await expect(page.getByRole('button', { name: /を元に戻す$/ })).toHaveCount(0)
+      await expect(undos).toHaveCount(0)
+      await expect(totals(page)).toContainText('31時間30分')
+    })
+
+    test('日付タブで1日ずつ見られ、時間のバーは何の時間かを文字で示す', async ({ page }) => {
+      await start(page)
+      const tabs = page.getByRole('tab')
+      const bar = page.locator('.day-time')
+      await expect(tabs).toHaveText(DATES)
+      await expect(bar).toHaveText('食事・身支度4時間予定8時間自由時間4時間')
+      // 下まで見ていても、タブは上に残り、次の日は先頭から見える
+      await page.getByRole('button', { name: '12/30に予定を追加' }).scrollIntoViewIfNeeded()
+      await expect(tabs.last()).toBeInViewport({ ratio: 1 })
+      await openDay(page, '1/3')
+      await expect(page.getByRole('heading', { name: '休みの締めくくり' })).toBeInViewport({ ratio: 1 })
+      await page.keyboard.press('ArrowRight')
+      await expect(tabs.first()).toBeFocused()
+      await expect(page.getByRole('heading', { name: '年末の準備' })).toBeVisible()
+
+      // 詰め込んで自由時間が短くなっても文字は切れず、超過は別の日を見ていてもタブで分かる
+      const add = async (name: RegExp) => {
+        await page.getByRole('button', { name: '12/30に予定を追加' }).click()
+        await page.getByRole('dialog').getByRole('button', { name }).click()
+      }
+      const clipped = () => bar.evaluate((el) => el.scrollWidth > el.clientWidth || [...el.children].some((c) => c.scrollWidth > c.clientWidth))
+      await add(/映画を観に行く/)
+      await expect(bar).toContainText('自由時間1時間')
+      expect(await clipped()).toBe(false)
+      await add(/日帰り温泉/)
+      await expect(bar).not.toContainText('自由時間')
+      expect(await clipped()).toBe(false)
+      await openDay(page, '12/31')
+      await expect(tabs.first()).toHaveText('12/30時間超過')
+      await page.evaluate(() => scrollTo(0, 0))
+      await page.screenshot({ path: `test-results/shots/${screen}-tabs.png` })
+      expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id} ${v.nodes[0]?.html}`)).toEqual([])
     })
 
     test('どの画面もはみ出さず、アクセシビリティ検査を通り、大事なボタンが最初から見える', async ({ page }) => {

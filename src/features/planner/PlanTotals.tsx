@@ -8,7 +8,7 @@ export function PlanTotals({ config, summary, onRun }: { config: GameConfig; sum
     <section className="summary" aria-label="プランの合計">
       <dl className="summary-main num">
         <div>
-          <dt>自由時間</dt>
+          <dt>5日間の自由時間</dt>
           <dd>{formatMinutes(summary.freeMinutes)}</dd>
         </div>
         <div className={over ? 'is-over' : undefined}>
@@ -16,14 +16,15 @@ export function PlanTotals({ config, summary, onRun }: { config: GameConfig; sum
           <dd>{formatYen(Math.abs(summary.remainingYen))}</dd>
         </div>
       </dl>
-      <ul className="summary-axes" aria-label="予定だけで貯まる満足度">
+      <p className="summary-caption" id="axes-caption">
+        予定だけで貯まる満足度
+      </p>
+      <ul className="summary-axes" aria-labelledby="axes-caption">
         {AXES.map((axis) => (
           <li key={axis}>
-            <span>{AXIS_LABELS[axis]}</span>
+            <span className="axis-fill" aria-hidden="true" style={{ width: `${summary.axisScores[axis]}%` }} />
+            <span className="axis-label">{AXIS_LABELS[axis]}</span>
             <span className="visually-hidden">{Math.round(summary.axisScores[axis])}点</span>
-            <span className="meter" aria-hidden="true">
-              <span style={{ width: `${summary.axisScores[axis]}%` }} />
-            </span>
           </li>
         ))}
       </ul>

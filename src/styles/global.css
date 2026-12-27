@@ -12,6 +12,8 @@
 html {
   /* 下に固定した合計欄に、フォーカス中のボタンが隠れないようにする */
   scroll-padding-bottom: 180px;
+  /* 上に固定した日付タブの分 */
+  scroll-padding-top: 62px;
 }
 * {
   box-sizing: border-box;

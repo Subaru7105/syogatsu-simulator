@@ -1,0 +1,48 @@
+import { useRef, type KeyboardEvent } from 'react'
+import { formatDate } from '../../domain/format'
+import type { DayPlan } from '../../domain/types'
+
+interface Props {
+  days: DayPlan[]
+  selected: number
+  onSelect: (index: number) => void
+}
+
+/** 画面の上に残る日付タブ。左右キーとHome・Endでも切り替えられる */
+export function DayTabs({ days, selected, onSelect }: Props) {
+  const list = useRef<HTMLDivElement>(null)
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const last = days.length - 1
+    const next = {
+      ArrowRight: selected === last ? 0 : selected + 1,
+      ArrowLeft: selected === 0 ? last : selected - 1,
+      Home: 0,
+      End: last,
+    }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    onSelect(next)
+    list.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus({ preventScroll: true })
+  }
+
+  return (
+    <div className="day-tabs" role="tablist" aria-label="日付" ref={list} onKeyDown={onKeyDown}>
+      {days.map((day, index) => (
+        <button
+          key={day.date}
+          type="button"
+          role="tab"
+          id={`tab-${day.date}`}
+          aria-selected={index === selected}
+          aria-controls="day-panel"
+          tabIndex={index === selected ? 0 : -1}
+          onClick={() => onSelect(index)}
+        >
+          {formatDate(day.date)}
+          {day.overrunMinutes > 0 && <small>時間超過</small>}
+        </button>
+      ))}
+    </div>
+  )
+}

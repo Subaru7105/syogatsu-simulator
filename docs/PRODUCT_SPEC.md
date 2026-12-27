@@ -14,6 +14,8 @@ At the user's request the instant simulation became a day-by-day life the player
 
 **Flow:** landing → decide the five-day plan → live days 1–5 → result. The plan can still be started without changing anything.
 
+**Planning screen** — date tabs (12/30–1/3) stay at the top and show one day at a time. A day over its available time is marked `時間超過` on its tab. The time bar names each part and its length inside the bar (`食事・身支度` / `予定` / `自由時間`); short parts keep enough width for the text, so lengths are approximate. The bottom totals cover all five days, with axis names inside their meters.
+
 **Adding plan items** — a wide `＋` button under each day opens a dialog with a searchable catalogue. An item can be added once per day, supports the same options as other items, and can be removed. Free-text items are still out of scope; a link to a Google Form lets players request missing ones (`src/config/links.ts`).
 
 **One day**
