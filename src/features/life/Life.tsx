@@ -37,6 +37,7 @@ function Day({ config, plan, state, onChoose, onAuto }: Props) {
           <span>{state.dayIndex + 1}日目</span> {formatDate(day.date)}
         </h1>
         <p className="life-clock num" role="timer" aria-label={`いまは${formatClock(state.clock)}`}>
+          <ClockFace clock={clock} />
           {formatClock(clock)}
         </p>
         <GaugeBar label="体力" value={state.stamina} low={tired} />
@@ -75,6 +76,18 @@ function Day({ config, plan, state, onChoose, onAuto }: Props) {
         </button>
       </footer>
     </div>
+  )
+}
+
+/** 早いか遅いかを、ひと目で伝える丸時計。針だけでは午前と午後が分からないので、18時から文字盤を暗くする */
+function ClockFace({ clock }: { clock: number }) {
+  return (
+    <svg className={`clock-face${clock >= 18 * 60 ? ' is-night' : ''}`} viewBox="-20 -20 40 40" aria-hidden="true">
+      <circle r="18" />
+      <path className="clock-ticks" d="M0-15v3M15 0h-3M0 15v-3M-15 0h3" />
+      <path className="clock-hour" d="M0 0v-8" transform={`rotate(${clock * 0.5})`} />
+      <path className="clock-minute" d="M0 0v-13" transform={`rotate(${clock * 6})`} />
+    </svg>
   )
 }
 

@@ -22,8 +22,34 @@
   font: 700 0.8125rem / 1 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
 }
 .life-clock {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
   font: 400 2rem / 1.1 var(--display);
-  text-align: right;
+}
+.clock-face {
+  width: 35px;
+  height: 35px;
+  flex: none;
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.clock-face circle {
+  stroke-width: 3;
+}
+.clock-face .clock-hour {
+  stroke-width: 5;
+}
+.clock-face .clock-minute {
+  stroke-width: 2.5;
+}
+.clock-face.is-night {
+  fill: #2f3252;
+}
+.clock-face.is-night path {
+  stroke: #fff;
 }
 .gauge {
   display: grid;

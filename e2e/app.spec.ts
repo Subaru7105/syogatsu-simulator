@@ -248,6 +248,10 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       // 続けて2回押しても、1つしか進まない
       await choices(page).first().dblclick()
       await expect(clock(page)).toHaveText('14:00')
+      // 丸時計は2時ちょうど（短針60度、長針0度）で、まだ昼の色
+      const angle = async (hand: string) => Number((await clock(page).locator(hand).getAttribute('transform'))!.match(/[\d.]+/)![0]) % 360
+      expect([await angle('.clock-hour'), await angle('.clock-minute')]).toEqual([60, 0])
+      await expect(clock(page).locator('.is-night')).toHaveCount(0)
       for (let i = 0; i < 12 && (await choices(page).filter({ hasText: '夜更かし' }).count()) === 0; i++) {
         const before = await clock(page).getAttribute('aria-label')
         await choices(page).filter({ hasText: '好きなこと' }).first().click()

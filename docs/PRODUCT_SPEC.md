@@ -28,7 +28,7 @@ At the user's request the instant simulation became a day-by-day life the player
 
 **One day**
 - The day starts in the morning (08:00). Breakfast, lunch and dinner/bath pass automatically (240 minutes in total).
-- The player repeatedly picks one of 3–4 choices. Each choice advances the clock and changes the gauges.
+- The player repeatedly picks one of 3–4 choices. Each choice advances the clock and changes the gauges. A round clock beside the digits shows early or late at a glance; its face turns dark from 18:00.
   - `予定通り` — the next unfinished plan item the player can afford
   - `好きなこと` — rest, or fun
   - `予定外` — a surprise with a large gain that costs time, money or energy; each happens at most once per run
