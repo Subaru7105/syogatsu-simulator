@@ -28,6 +28,10 @@ export interface TaskDefinition {
   id: string
   /** 'YYYY-MM-DD' (Asia/Tokyo) */
   day: string
+  /** 休みの長さを変えても、いつも最終日に置く */
+  onLastDay?: boolean
+  /** その日が最終日なら出さない。最終日には、洗濯などが入るため */
+  notOnLastDay?: boolean
   title: string
   description: string
   defaultMode: 'self'
@@ -53,6 +57,12 @@ export interface TaskTemplate {
   self: ActionCost
   timeSaving?: TimeSavingOption
   categoryEffects: Partial<AxisMinutes>
+}
+
+/** 休みの初日と最終日。どちらも含む 'YYYY-MM-DD' */
+export interface Period {
+  from: string
+  to: string
 }
 
 export interface DayDefinition {
@@ -179,7 +189,7 @@ export interface LifeResult {
   lateNights: number
 }
 
-/** 「ざっくり」で選ぶ、5日間の過ごし方。中身は、ふつうのプラン */
+/** 「ざっくり」で選ぶ、休みの過ごし方。中身は、ふつうのプラン */
 export interface PlanPreset {
   id: string
   title: string
@@ -201,6 +211,7 @@ export interface Profile {
 /** 途中まで遊んだ1回分。続きから同じように遊べるだけの内容を持つ */
 export interface SavedRun {
   profile: Profile
+  period: Period
   plan: Plan
   life: LifeState
 }
@@ -218,12 +229,14 @@ export interface PastRun {
 }
 
 export interface GameConfig {
+  /** 選べる日のすべて。遊ぶときは withPeriod で、選んだ期間だけにする */
   days: DayDefinition[]
+  period: { default: Period; lastDayTitle: string }
   tasks: TaskDefinition[]
   extraTasks: TaskTemplate[]
   presets: PlanPreset[]
   activities: Activity[]
-  /** 5日間に使えるお金。遊ぶときは、ランダムに決まった所持金で置き換える */
+  /** 休みの間に使えるお金。遊ぶときは、ランダムに決まった所持金で置き換える */
   budgetYen: number
   profile: {
     genders: Gender[]
@@ -236,6 +249,7 @@ export interface GameConfig {
     /** 自分で決めるときに入れられる範囲 */
     limits: { age: [number, number]; moneyYen: [number, number] }
   }
+  /** 初めの期間での目標。日数に比例して増減する */
   targetMinutes: AxisMinutes
   life: {
     start: Gauges

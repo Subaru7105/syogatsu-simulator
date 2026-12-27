@@ -1,4 +1,4 @@
-import { formatClock, formatDate } from '../../domain/format'
+import { formatClock, formatDate, formatDays } from '../../domain/format'
 import type { DayDefinition, LifeState } from '../../domain/types'
 import { HolidayScene } from './HolidayScene'
 import './landing.css'
@@ -13,6 +13,8 @@ interface Props {
 }
 
 export function Landing({ days, paused, onResume, onStart, onHistory }: Props) {
+  const [first, last] = [days[0]!.date, days.at(-1)!.date].map((date) => date.slice(5).replace('-', '.'))
+  const unit = formatDays(days.length).replace(/^\d+/, '')
   return (
     <div className="landing">
       <p className="landing-title">
@@ -27,11 +29,12 @@ export function Landing({ days, paused, onResume, onStart, onHistory }: Props) {
       <div className="landing-copy">
         <h1 tabIndex={-1}>
           <span>
-            その<b>5</b>日間、
+            その<b>{days.length}</b>
+            {unit}、
           </span>
           <span>何に使う？</span>
         </h1>
-        <p className="landing-date">12.30 — 01.03</p>
+        <p className="landing-date">{first === last ? first : `${first} — ${last}`}</p>
         <p className="landing-lead">
           <span>全部やらなくていい。</span>
           <span>時間はお金で買える。</span>
@@ -59,14 +62,18 @@ export function Landing({ days, paused, onResume, onStart, onHistory }: Props) {
             )}
           </div>
         ) : (
-          <p className="landing-note">登録不要・5日間を数分で体験</p>
+          <p className="landing-note">登録不要・{formatDays(days.length)}を数分で体験</p>
         )}
       </div>
 
-      <ol className="landing-road" aria-label="5日間の流れ">
+      <ol className="landing-road" aria-label={`${formatDays(days.length)}の流れ`}>
         {days.map((d) => (
-          <li key={d.date}>
-            <b>{formatDate(d.date)}</b>
+          <li key={d.date} className={d.date.endsWith('01-01') ? 'is-new-year' : undefined}>
+            {/* 6日以上は幅が足りないので、日だけを見せる */}
+            <b>
+              {days.length > 5 && <span className="visually-hidden">{formatDate(d.date).split('/')[0]}/</span>}
+              {days.length > 5 ? formatDate(d.date).split('/')[1] : formatDate(d.date)}
+            </b>
             <span>{d.title}</span>
           </li>
         ))}

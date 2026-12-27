@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { GAME_CONFIG as C } from '../src/config/gameConfig'
+import { GAME_CONFIG } from '../src/config/gameConfig'
 import { autoChoice, choicesFor, choose, isLastDay, resultOf, startLife, wakeUp } from '../src/domain/life'
+import { withPeriod } from '../src/domain/period'
 import type { Choice, LifeState, Plan } from '../src/domain/types'
+
+/** 初めの期間(12/30〜1/3)の設定 */
+const C = withPeriod(GAME_CONFIG, GAME_CONFIG.period.default)
 
 type Player = (open: Choice[], s: LifeState, plan: Plan) => Choice
 const by = (open: Choice[], ...kinds: string[]) => kinds.map((k) => open.find((c) => c.kind === k)).find(Boolean)

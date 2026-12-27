@@ -31,6 +31,7 @@ function isRun(v: unknown): v is PastRun {
     Array.isArray(v.log) &&
     v.log.every(isEntry) &&
     Array.isArray(v.nights) &&
+    v.nights.length > 0 &&
     v.nights.every((n) => isObject(n) && isDate(n.date) && isNumber(n.sleptAt))
   )
 }

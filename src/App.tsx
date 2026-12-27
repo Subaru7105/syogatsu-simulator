@@ -5,6 +5,7 @@ import { autoDay, choose, isLastDay, resultOf, startLife, wakeUp } from './domai
 import { addTask, INITIAL_PLAN, isPreset, isSamePlan, setTaskMode } from './domain/plan'
 import { addRun, toPastRun } from './domain/history'
 import { summarizePlan } from './domain/planSummary'
+import { withPeriod } from './domain/period'
 import { drawProfile, withProfile } from './domain/profile'
 import type { LifeState, Plan, SavedRun } from './domain/types'
 import { History } from './features/history/History'
@@ -13,7 +14,7 @@ import { Life } from './features/life/Life'
 import { Planner } from './features/planner/Planner'
 import { Result } from './features/result/Result'
 import { loadRuns, saveRuns } from './state/historyStorage'
-import { loadPlan, loadStyle, savePlan, saveStyle } from './state/planStorage'
+import { loadPeriod, loadPlan, loadStyle, savePeriod, savePlan, saveStyle } from './state/planStorage'
 import { loadSavedRun, storeSavedRun } from './state/savedRunStorage'
 
 type Screen = 'landing' | 'planner' | 'life' | 'result' | 'history'
@@ -25,6 +26,7 @@ export function App() {
   const [plan, setPlan] = useState(loadPlan)
   /** 過ごし方を選ぶ前に、こまかく決めてあった予定。いつでも戻せるように取っておく */
   const [ownPlan, setOwnPlan] = useState<Plan | null>(null)
+  const [period, setPeriod] = useState(loadPeriod)
   const [style, setStyle] = useState(loadStyle)
   const [runs, setRuns] = useState(loadRuns)
   /** 記録の画面を閉じたときに、戻る先 */
@@ -33,7 +35,7 @@ export function App() {
   /** 中断している1回分。暮らしている間は空にする */
   const [paused, setPaused] = useState<SavedRun | null>(loadSavedRun)
   const [profile, setProfile] = useState(() => drawProfile(GAME_CONFIG, newSeed()))
-  const config = useMemo(() => withProfile(GAME_CONFIG, profile), [profile])
+  const config = useMemo(() => withProfile(withPeriod(GAME_CONFIG, period), profile), [period, profile])
   const summary = useMemo(() => summarizePlan(config, plan), [config, plan])
   const main = useRef<HTMLElement>(null)
   // 画面と日が変わったら先頭へ戻し、読み上げの位置も見出しへ移す
@@ -41,10 +43,11 @@ export function App() {
   const shown = useRef(page)
 
   useEffect(() => savePlan(plan), [plan])
+  useEffect(() => savePeriod(period), [period])
   useEffect(() => saveStyle(style), [style])
   useEffect(() => saveRuns(runs), [runs])
   // 暮らしている間も毎回残し、ブラウザを閉じても続きから遊べるようにする
-  useEffect(() => storeSavedRun(screen === 'life' && life ? { profile, plan, life } : paused), [screen, profile, plan, life, paused])
+  useEffect(() => storeSavedRun(screen === 'life' && life ? { profile, period, plan, life } : paused), [screen, profile, period, plan, life, paused])
   useEffect(() => {
     if (shown.current === page) return
     shown.current = page
@@ -59,12 +62,13 @@ export function App() {
     setScreen('life')
   }
   const leave = (keep: boolean) => {
-    setPaused(keep && life ? { profile, plan, life } : null)
+    setPaused(keep && life ? { profile, period, plan, life } : null)
     setScreen('landing')
   }
   const resume = (run: SavedRun) => {
     setPaused(null)
     setProfile(run.profile)
+    setPeriod(run.period)
     if (!isSamePlan(run.plan, plan)) replacePlan(run.plan)
     setLife(run.life)
     setScreen('life')
@@ -111,12 +115,14 @@ export function App() {
           <Planner
             config={config}
             profile={profile}
+            period={period}
             plan={plan}
             ownPlan={isPreset(config, plan) ? ownPlan : plan}
             style={style}
             summary={summary}
             drawRandom={drawRandom}
             onProfile={setProfile}
+            onPeriod={setPeriod}
             onStyle={setStyle}
             onReplace={replacePlan}
             onAdd={(id, day) => setPlan((p) => addTask(config, p, id, day))}

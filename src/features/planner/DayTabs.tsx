@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { formatDate } from '../../domain/format'
 import type { DayPlan } from '../../domain/types'
 
@@ -11,6 +11,13 @@ interface Props {
 /** 画面の上に残る日付タブ。左右キーとHome・Endでも切り替えられる */
 export function DayTabs({ days, selected, onSelect }: Props) {
   const list = useRef<HTMLDivElement>(null)
+
+  // 日数が多くて横に続くときも、選んだ日を見える位置に出す。縦には動かさない
+  useEffect(() => {
+    const tabs = list.current!
+    const tab = tabs.querySelectorAll<HTMLElement>('[role="tab"]')[selected]
+    if (tab) tabs.scrollLeft = tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2
+  }, [selected, days.length])
 
   const onKeyDown = (event: KeyboardEvent) => {
     const last = days.length - 1

@@ -1,3 +1,4 @@
+import { formatDays } from './format'
 import { tasksOf } from './plan'
 import { planTask } from './planSummary'
 import {
@@ -57,7 +58,7 @@ export function startLife(config: GameConfig, seed: number): LifeState {
     earned: zeroAxes(),
     log: [],
     records: [],
-    message: 'おはよう。5日間のはじまり。',
+    message: `おはよう。${formatDays(config.days.length)}のはじまり。`,
   })
 }
 

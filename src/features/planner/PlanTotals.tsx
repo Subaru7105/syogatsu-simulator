@@ -1,4 +1,4 @@
-import { AXIS_LABELS, formatMinutes, formatYen } from '../../domain/format'
+import { AXIS_LABELS, formatDays, formatMinutes, formatYen } from '../../domain/format'
 import { AXES, type GameConfig, type PlanSummary } from '../../domain/types'
 
 /** 画面の下に常に見せる、時間・お金と、予定だけで貯まる満足度 */
@@ -8,7 +8,7 @@ export function PlanTotals({ config, summary, onRun }: { config: GameConfig; sum
     <section className="summary" aria-label="プランの合計">
       <dl className="summary-main num">
         <div>
-          <dt>5日間の自由時間</dt>
+          <dt>{formatDays(summary.days.length)}の自由時間</dt>
           <dd>{formatMinutes(summary.freeMinutes)}</dd>
         </div>
         <div className={over ? 'is-over' : undefined}>

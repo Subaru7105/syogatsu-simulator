@@ -1,5 +1,6 @@
 import { parseAvatar } from './avatar'
 import { isEntry, isNumber, isObject } from './history'
+import { parsePeriod, withPeriod } from './period'
 import { parsePlan } from './plan'
 import { AXES, type GameConfig, type LifeState, type Profile, type SavedRun } from './types'
 
@@ -42,7 +43,10 @@ function parseProfile({ profile }: GameConfig, v: unknown): Profile | null {
 
 /** 保存データから、途中の1回分を読む。壊れていれば、なかったことにする */
 export function parseSavedRun(config: GameConfig, value: unknown): SavedRun | null {
-  if (!isObject(value) || !isLife(config, value.life)) return null
+  if (!isObject(value)) return null
+  // 期間を選べなかったころの保存は、初めの期間で遊んでいる
+  const period = parsePeriod(config, value.period)
+  if (!isLife(withPeriod(config, period), value.life)) return null
   const profile = parseProfile(config, value.profile)
-  return profile && { profile, plan: parsePlan(config, value.plan), life: value.life }
+  return profile && { profile, period, plan: parsePlan(config, value.plan), life: value.life }
 }

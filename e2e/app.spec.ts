@@ -255,6 +255,57 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       expect(await scene.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBeGreaterThan(4)
     })
 
+    test('休みの期間を12/28〜1/5で変えられ、9日間でも1日だけでも遊べる', async ({ page }) => {
+      const from = page.getByRole('combobox', { name: '初日' })
+      const to = page.getByRole('combobox', { name: '最終日' })
+      const tabs = page.getByRole('tab')
+      await start(page)
+      await expect(from).toHaveValue('2026-12-30')
+      await expect(to).toHaveValue('2027-01-03')
+      await from.selectOption('12/28')
+      await to.selectOption('1/5')
+      await expect(page.getByRole('heading', { name: '9日間のプラン' })).toBeVisible()
+      await expect(tabs).toHaveText(['12/28', '12/29', ...DATES, '1/4', '1/5'])
+      // 見ていた日のまま。横に送って、選んだ日が見える
+      await expect(page.getByRole('tab', { selected: true })).toHaveText('12/30')
+      await openDay(page, '1/5')
+      await expect(page.getByRole('tab', { name: '1/5' })).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('[data-task="laundry"]')).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: `test-results/shots/${screen}-period.png` })
+      expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id} ${v.nodes[0]?.html}`)).toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+
+      // 期間は読み直しても残り、途中の続きも9日間のまま
+      await begin(page)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('1日目 12/28')
+      await page.goto('/')
+      await page.screenshot({ path: `test-results/shots/${screen}-landing-9days.png` })
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(/その\s*9\s*日間、\s*何に使う？/)
+      await expect(page.locator('.landing-road li')).toHaveCount(9)
+      await page.getByRole('button', { name: /^続きから/ }).click()
+      for (let day = 1; day <= 9; day++) {
+        await autoDay(page)
+        await page.getByRole('button', { name: day < 9 ? `${day + 1}日目の朝へ` : '9日間の結果を見る' }).click()
+      }
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('この9日間の満足度')
+      await expect(page.getByRole('list', { name: '1/5にしたこと' })).toBeVisible()
+
+      // 最終日を初日より前にすると、その日だけの休みになる
+      await page.getByRole('button', { name: '1つ変えて再挑戦' }).click()
+      await from.selectOption('1/2')
+      await to.selectOption('12/31')
+      await expect(from).toHaveValue('2026-12-31')
+      await expect(page.getByRole('heading', { name: '1日のプラン' })).toBeVisible()
+      await expect(tabs).toHaveText(['12/31'])
+      await begin(page)
+      await autoDay(page)
+      await page.getByRole('button', { name: '1日の結果を見る' }).click()
+      await page.getByRole('button', { name: 'これまでの記録を見る' }).click()
+      await expect(page.locator('.history summary').first()).toContainText('12/31から1日・')
+      await expect(page.locator('.history summary').nth(1)).toContainText('12/28から9日間・')
+    })
+
     test('途中で中断すると続きから遊べ、終了すると残らない', async ({ page }) => {
       const resume = page.getByRole('button', { name: /^続きから/ })
       const leave = page.getByRole('button', { name: '中断・終了' })

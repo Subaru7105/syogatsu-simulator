@@ -1,8 +1,10 @@
 import { GAME_CONFIG } from '../config/gameConfig'
 import { INITIAL_PLAN, parsePlan } from '../domain/plan'
-import type { Plan } from '../domain/types'
+import { parsePeriod } from '../domain/period'
+import type { Period, Plan } from '../domain/types'
 
 const KEY = 'syogatsu-simulation:plan:v1'
+const PERIOD_KEY = 'syogatsu-simulation:period:v1'
 const STYLE_KEY = 'syogatsu-simulation:style:v1'
 
 /** 計画の決め方。rough: 過ごし方を選ぶだけ、detail: 1日ずつ決める */
@@ -36,6 +38,22 @@ export function loadStyle(): PlanStyle {
 export function saveStyle(style: PlanStyle): void {
   try {
     localStorage.setItem(STYLE_KEY, style)
+  } catch {
+    // 保存できなくても、遊ぶことはできる
+  }
+}
+
+export function loadPeriod(): Period {
+  try {
+    return parsePeriod(GAME_CONFIG, JSON.parse(localStorage.getItem(PERIOD_KEY) ?? 'null'))
+  } catch {
+    return GAME_CONFIG.period.default
+  }
+}
+
+export function savePeriod(period: Period): void {
+  try {
+    localStorage.setItem(PERIOD_KEY, JSON.stringify(period))
   } catch {
     // 保存できなくても、遊ぶことはできる
   }

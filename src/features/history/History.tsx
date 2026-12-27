@@ -1,4 +1,4 @@
-import { AXIS_LABELS, formatProfile, formatYen } from '../../domain/format'
+import { AXIS_LABELS, formatDate, formatDays, formatProfile, formatYen } from '../../domain/format'
 import { MAX_RUNS } from '../../domain/history'
 import { AXES, type PastRun } from '../../domain/types'
 import { Timeline } from './Timeline'
@@ -23,7 +23,9 @@ export function History({ runs, onBack, backLabel }: { runs: PastRun[]; onBack: 
                 <b className="num">{run.overallScore}点</b>
                 <span className="num">
                   {formatProfile(run.profile)}
-                  <small>{playedAt.format(run.endedAt)}に終了</small>
+                  <small>
+                    {formatDate(run.nights[0]!.date)}から{formatDays(run.nights.length)}・{playedAt.format(run.endedAt)}に終了
+                  </small>
                 </span>
               </summary>
               <p className="num">

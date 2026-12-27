@@ -4,7 +4,7 @@
 - Project identifier: `syogatsu-simulation` (preserve the user's chosen spelling)
 - Provisional display title: **正月休み、どう使う？**
 - English subtitle: **SHOGATSU SIMULATOR**
-- Scenario: **2026-12-30 to 2027-01-03 (5 days)**
+- Scenario: **2026-12-30 to 2027-01-03 (5 days) by default; any period within 2026-12-28 to 2027-01-05**
 - Locale/time zone: Japanese / `Asia/Tokyo`
 - Initial audience: people in their 20s–30s who feel short on time
 
@@ -22,11 +22,16 @@ At the user's request the instant simulation became a day-by-day life the player
 
 **Looking back** — the result shows a timeline (`いつ何をしたか`) of every action by day and time. The last 20 finished runs are stored on the device only and can be opened from the result and landing screens (`これまでの記録`).
 
+**Holiday period** — two selects under the plan title set the first and last day, from 1 to 9 days within 12/28–1/5. The default is 12/30–1/3 and the choice is remembered. If the order would be reversed, the holiday becomes that single day.
+- Dated items stay on their date and disappear when it is outside the period; edits to them are kept and return with the date. `洗濯` and `休み明けの準備` always move to the last day. 12/28, 12/29, 1/4 and 1/5 have one light item each, and so does 1/3 when it is not the last day.
+- Score targets scale with the number of days, so periods stay comparable. Money on hand does not change.
+- Text such as `5日間` follows the chosen length. A run keeps its own period when paused, and records show it.
+
 **Pausing and quitting** — `中断・終了` is available at any time of day and at night. `中断する` returns to the title, where `続きから` resumes the same day, time, gauges and choices; `終了する` drops the run without a record. An unfinished run is also saved on the device after every action, so closing the browser does not lose it. Only one is kept, and starting day 1 of a new run replaces it.
 
 **Debt** — spending beyond the money on hand is allowed but becomes debt. Each newly borrowed ¥1,000 lowers spirit by 4 on that action (shown beforehand), and sleeping in debt restores 10 less spirit. The score has no direct deduction.
 
-**Planning screen (`こまかく`)** — date tabs (12/30–1/3) stay at the top and show one day at a time. A day over its available time is marked `時間超過` on its tab. The time bar names each part and its length inside the bar (`食事・身支度` / `予定` / `自由時間`); short parts keep enough width for the text, so lengths are approximate. The bottom totals cover all five days, with axis names inside their meters.
+**Planning screen (`こまかく`)** — date tabs for the chosen period stay at the top and show one day at a time; six or more scroll sideways. A day over its available time is marked `時間超過` on its tab. The time bar names each part and its length inside the bar (`食事・身支度` / `予定` / `自由時間`); short parts keep enough width for the text, so lengths are approximate. The bottom totals cover all five days, with axis names inside their meters.
 
 **Adding plan items** — a wide `＋` button under each day opens a dialog with a searchable catalogue. An item can be added once per day, supports the same options as other items, and can be removed. Free-text items are still out of scope; a link to a Google Form lets players request missing ones (`src/config/links.ts`).
 
@@ -45,7 +50,7 @@ At the user's request the instant simulation became a day-by-day life the player
 - An action the gauges cannot pay for is shown but cannot be chosen, with the reason. A restful choice is always possible.
 - Sleep restores +65 stamina / +20 spirit. Each hour past midnight removes 15 / 6 of that and delays waking by 30 minutes.
 
-**Score** — still the mean of five axes, from minutes actually spent. Targets: rest 1,600 / hobby 800 / achievement 480 / relationship 660 / health 420. Only chosen rest counts as rest. Money, skipped items and staying up never deduct points directly; debt and staying up act through the gauges.
+**Score** — still the mean of five axes, from minutes actually spent. Targets for five days: rest 1,600 / hobby 800 / achievement 480 / relationship 660 / health 420. Only chosen rest counts as rest. Money, skipped items and staying up never deduct points directly; debt and staying up act through the gauges.
 
 **Reproducibility** — the offered choices come from a seed. The same seed, plan and choices give the same result.
 
@@ -111,7 +116,7 @@ Suggested copy:
 
 ### 4.1 Date range
 
-The five days are fixed for this MVP:
+The default five days (section 0 describes other periods):
 
 - 2026-12-30 — 年末の準備
 - 2026-12-31 — 年越し
@@ -174,7 +179,7 @@ A task option contains:
 | 01/02 | 運動 | 60 min / ¥0 / effort 25 | none | Health +60 min |
 | 01/02 | 学習・自己投資 | 90 min / ¥0 / effort 25 | none | Achievement +90 min |
 | 01/03 | 洗濯 | 120 min / ¥0 / effort 20 | 20 min / ¥1,500 / effort 5 | none |
-| 01/03 | 翌週の準備 | 60 min / ¥0 / effort 15 | none | Achievement +30 min |
+| 01/03 | 休み明けの準備 | 60 min / ¥0 / effort 15 | none | Achievement +30 min |
 
 Notes:
 

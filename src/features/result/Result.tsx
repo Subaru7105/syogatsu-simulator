@@ -1,6 +1,6 @@
 import { Guide } from '../../character/Character'
 import { explainResult, nextTimeSavingIdea } from '../../domain/feedback'
-import { AXIS_LABELS, formatClock, formatDate, formatMinutes, formatProfile, formatYen } from '../../domain/format'
+import { AXIS_LABELS, formatClock, formatDate, formatDays, formatMinutes, formatProfile, formatYen } from '../../domain/format'
 import { AXES, type LifeResult, type LogEntry, type PlanSummary, type Profile } from '../../domain/types'
 import { Timeline } from '../history/Timeline'
 import './result.css'
@@ -24,7 +24,7 @@ export function Result({ profile, summary, result, log, onRetry, onNewPerson, on
     <div className="result">
       <section className="result-score">
         <h1 tabIndex={-1}>
-          この5日間の満足度
+          この{formatDays(summary.days.length)}の満足度
           <span className="result-total num">
             <b>{result.overallScore}</b> / 100
           </span>

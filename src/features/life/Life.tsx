@@ -2,7 +2,7 @@ import kotatsu from '../../character/assets/kotatsu.png'
 import moon from '../../character/assets/moon.png'
 import sun from '../../character/assets/sun-small.png'
 import { Body } from '../../character/Character'
-import { AXIS_LABELS, formatClock, formatDate, formatDelta, formatMinutes, formatYen, KIND_LABELS } from '../../domain/format'
+import { AXIS_LABELS, formatClock, formatDate, formatDays, formatDelta, formatMinutes, formatYen, KIND_LABELS } from '../../domain/format'
 import { choicesFor, isGloomy, isLastDay, isTired, remainingTasks } from '../../domain/life'
 import { AXES, type Choice, type GameConfig, type LifeState, type Plan } from '../../domain/types'
 import { LeaveButton } from './LeaveButton'
@@ -207,7 +207,7 @@ function Night({ config, state, onNext, onPause, onQuit }: Props) {
       {!last && night.sleptAt > config.life.bedtime && <p className="night-late">夜更かしで、回復が減って朝が遅くなった</p>}
       {!last && state.spentYen > config.budgetYen && <p className="night-late">借金が気になって、精神力があまり回復しなかった</p>}
       <button type="button" className="primary" onClick={onNext}>
-        {last ? '5日間の結果を見る' : `${state.dayIndex + 2}日目の朝へ`}
+        {last ? `${formatDays(config.days.length)}の結果を見る` : `${state.dayIndex + 2}日目の朝へ`}
       </button>
       <LeaveButton onPause={onPause} onQuit={onQuit} />
     </div>

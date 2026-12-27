@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GAME_CONFIG as C } from '../src/config/gameConfig'
+import { GAME_CONFIG } from '../src/config/gameConfig'
 import { explainResult, nextTimeSavingIdea } from '../src/domain/feedback'
 import { formatClock, formatDate, formatDelta, formatMinutes, formatYen } from '../src/domain/format'
 import { addRun, MAX_RUNS, parseRuns, toPastRun } from '../src/domain/history'
@@ -10,7 +10,11 @@ import { AVATAR_PRESETS, optionsOf, PART_IDS, type Avatar } from '../src/domain/
 import { compose } from '../src/character/parts'
 import { drawProfile, withProfile } from '../src/domain/profile'
 import { parseSavedRun } from '../src/domain/savedRun'
+import { movePeriod, parsePeriod, withPeriod } from '../src/domain/period'
 import type { GameConfig, LifeState, Plan } from '../src/domain/types'
+
+/** 初めの期間(12/30〜1/3)の設定 */
+const C = withPeriod(GAME_CONFIG, GAME_CONFIG.period.default)
 
 const buyable = C.tasks.filter((t) => t.timeSaving)
 const buyAll: Plan = Object.fromEntries(buyable.map((t) => [t.id, 'timeSaving']))
@@ -68,11 +72,47 @@ describe('これまでの記録', () => {
   })
 })
 
+describe('休みの期間', () => {
+  const dates = GAME_CONFIG.days.map((d) => d.date)
+  const periods = dates.flatMap((from, i) => dates.slice(i).map((to) => ({ from, to })))
+  it('45通りのどの期間でも、どの過ごし方でも、1日に収まって最後まで暮らせる', () => {
+    expect(periods).toHaveLength(45)
+    for (const period of periods) {
+      const config = withPeriod(GAME_CONFIG, period)
+      const name = `${period.from}〜${period.to}`
+      for (const { plan } of config.presets) expect(summarizePlan(config, plan).days.every((d) => d.tasks.length > 0 && d.overrunMinutes === 0), name).toBe(true)
+      const end = wholeLife({}, 3, config)
+      expect(end.records.map((r) => r.date), name).toEqual(config.days.map((d) => d.date))
+    }
+  })
+  it('洗濯と休み明けの準備は最終日に移り、ほかの予定は決まった日のまま', () => {
+    const days = (to: string) => Object.fromEntries(withPeriod(GAME_CONFIG, { from: '2026-12-31', to }).tasks.map((t) => [t.id, t.day]))
+    expect(days('2027-01-05')).toMatchObject({ laundry: '2027-01-05', 'week-prep': '2027-01-05', cooking: '2026-12-31' })
+    expect(days('2027-01-01')).toEqual({ cooking: '2026-12-31', countdown: '2026-12-31', 'shrine-visit': '2027-01-01', gathering: '2027-01-01', laundry: '2027-01-01', 'week-prep': '2027-01-01' })
+  })
+  it('点数の目標は日数に比例し、長い休みでも満点になりにくい', () => {
+    expect(C.targetMinutes).toEqual(GAME_CONFIG.targetMinutes)
+    const long = withPeriod(GAME_CONFIG, { from: dates[0]!, to: dates.at(-1)! })
+    expect(long.targetMinutes.rest).toBe((GAME_CONFIG.targetMinutes.rest / 5) * 9)
+    const score = resultOf(long, wholeLife({}, 3, long)).overallScore
+    expect(score).toBeGreaterThan(60)
+    expect(score).toBeLessThan(95)
+  })
+  it('初日と最終日の順番は逆にならず、使えない保存は初めの期間にする', () => {
+    const period = C.period.default
+    expect(movePeriod(period, { from: '2026-12-28' })).toEqual({ from: '2026-12-28', to: period.to })
+    expect(movePeriod(period, { from: '2027-01-05' })).toEqual({ from: '2027-01-05', to: '2027-01-05' })
+    expect(movePeriod(period, { to: '2026-12-29' })).toEqual({ from: '2026-12-29', to: '2026-12-29' })
+    for (const bad of [null, 'x', {}, { from: '2026-12-27', to: '2027-01-03' }, { from: '2027-01-03', to: '2026-12-30' }]) expect(parsePeriod(GAME_CONFIG, bad)).toEqual(period)
+  })
+})
+
 describe('途中の保存', () => {
   const profile = drawProfile(C, 5)
   const morning = wakeUp(C, autoDay(C, buyAll, startLife(C, 7)))
-  const saved = (life: LifeState) => ({ profile, plan: buyAll, life })
-  const reload = (value: unknown) => parseSavedRun(C, JSON.parse(JSON.stringify(value)))
+  const period = C.period.default
+  const saved = (life: LifeState) => ({ profile, period, plan: buyAll, life })
+  const reload = (value: unknown) => parseSavedRun(GAME_CONFIG, JSON.parse(JSON.stringify(value)))
   it('昼も夜も、読み直すとまったく同じ続きになる', () => {
     for (const life of [startLife(C, 7), morning, autoDay(C, buyAll, morning)]) {
       const back = reload(saved(life))!
@@ -81,6 +121,18 @@ describe('途中の保存', () => {
       expect(isSamePlan(back.plan, buyAll)).toBe(true)
     }
     expect(autoDay(C, buyAll, reload(saved(morning))!.life)).toEqual(autoDay(C, buyAll, morning))
+  })
+  it('期間も残る。期間のない古い保存は、初めの期間で続ける', () => {
+    const long = { from: '2026-12-28', to: '2027-01-05' }
+    const config = withPeriod(GAME_CONFIG, long)
+    let life = startLife(config, 7)
+    for (let i = 0; i < 7; i++) life = wakeUp(config, autoDay(config, {}, life))
+    expect(reload({ profile, period: long, plan: {}, life })).toEqual({ profile, period: long, plan: {}, life })
+    // 8日目の保存なのに期間が5日間なら、読まない
+    expect(reload({ profile, plan: {}, life })).toBeNull()
+    const { profile: who, plan, life: at2 } = saved(morning)
+    const old = { profile: who, plan, life: at2 }
+    expect(reload(old)!.period).toEqual(period)
   })
   it('壊れた保存は読まない。なくなったキャラクターは、別の1体で続ける', () => {
     const broken = [{ dayIndex: 5 }, { dayIndex: 0 }, { clock: null }, { log: [{}] }, { records: [] }, { earned: {} }, { phase: 'x' }]
@@ -193,9 +245,11 @@ describe('設定データ', () => {
   it('日付とIDに矛盾がない', () => {
     const dates = C.days.map((d) => d.date)
     expect(dates).toEqual(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'])
-    for (const t of C.tasks) expect(dates).toContain(t.day)
-    for (const a of C.activities) for (const d of a.days ?? []) expect(dates).toContain(d)
-    const ids = [...C.tasks, ...C.extraTasks, ...C.activities].map((x) => x.id)
+    const all = GAME_CONFIG.days.map((d) => d.date)
+    expect([all[0], all.at(-1), all.length]).toEqual(['2026-12-28', '2027-01-05', 9])
+    for (const t of GAME_CONFIG.tasks) expect(all).toContain(t.day)
+    for (const a of GAME_CONFIG.activities) for (const d of a.days ?? []) expect(all).toContain(d)
+    const ids = [...GAME_CONFIG.tasks, ...C.extraTasks, ...C.activities].map((x) => x.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
   it('時間を買う選択は、短く、高く、楽になる', () => {

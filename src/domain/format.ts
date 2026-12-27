@@ -34,6 +34,9 @@ export const formatDate = (isoDate: string) => {
   return `${Number(month)}/${Number(day)}`
 }
 
+/** 休みの長さ。1日だけなら「間」を付けない */
+export const formatDays = (count: number) => (count === 1 ? '1日' : `${count}日間`)
+
 export const KIND_LABELS: Record<ChoiceKind, string> = {
   plan: '予定通り',
   rest: '好きなこと',

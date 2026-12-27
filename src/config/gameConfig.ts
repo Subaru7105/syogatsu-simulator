@@ -20,7 +20,8 @@ export const GAME_CONFIG: GameConfig = {
     moneyStepYen: 1_000,
     limits: { age: [18, 99], moneyYen: [0, 1_000_000] },
   },
-  // 予定・好きなこと・予定外を合わせた5日間で、全部を満たすのは難しい量にしている
+  // 初めの5日間で、予定・好きなこと・予定外を合わせても、全部を満たすのは難しい量にしている。
+  // 期間を変えると、日数に比例して増減する
   targetMinutes: { rest: 1600, hobby: 800, achievement: 480, relationship: 660, health: 420 },
 
   life: {
@@ -82,15 +83,41 @@ export const GAME_CONFIG: GameConfig = {
     },
   ],
 
+  // 選べる日。計画画面で、この中から初日と最終日を決める
+  period: { default: { from: '2026-12-30', to: '2027-01-03' }, lastDayTitle: '休みの締めくくり' },
   days: [
+    { date: '2026-12-28', title: '休みのはじまり' },
+    { date: '2026-12-29', title: '年の瀬' },
     { date: '2026-12-30', title: '年末の準備' },
     { date: '2026-12-31', title: '年越し' },
     { date: '2027-01-01', title: '新年' },
     { date: '2027-01-02', title: '自分の時間' },
-    { date: '2027-01-03', title: '休みの締めくくり' },
+    { date: '2027-01-03', title: '三が日の終わり' },
+    { date: '2027-01-04', title: 'まだ休み' },
+    { date: '2027-01-05', title: '休みの締めくくり' },
   ],
 
   tasks: [
+    {
+      id: 'slow-start',
+      day: '2026-12-28',
+      title: '朝寝坊してのんびり',
+      description: '目覚ましは、かけない',
+      defaultMode: 'self',
+      self: { minutes: 120, costYen: 0, stamina: 12, spirit: 8 },
+      categoryEffects: { rest: 120 },
+      isOptional: true,
+    },
+    {
+      id: 'photo-review',
+      day: '2026-12-29',
+      title: '今年の写真を整理',
+      description: '1年を、ゆっくり見返す',
+      defaultMode: 'self',
+      self: { minutes: 90, costYen: 0, stamina: -10, spirit: -4 },
+      categoryEffects: { achievement: 60 },
+      isOptional: true,
+    },
     {
       id: 'cleaning',
       day: '2026-12-30',
@@ -201,8 +228,9 @@ export const GAME_CONFIG: GameConfig = {
     {
       id: 'laundry',
       day: '2027-01-03',
+      onLastDay: true,
       title: '洗濯',
-      description: '5日分をまとめて',
+      description: 'たまった分をまとめて',
       defaultMode: 'self',
       self: { minutes: 120, costYen: 0, stamina: -20, spirit: -10 },
       timeSaving: { minutes: 20, costYen: 1500, stamina: -5, spirit: -2, label: '洗濯代行に出す' },
@@ -213,13 +241,45 @@ export const GAME_CONFIG: GameConfig = {
     {
       id: 'week-prep',
       day: '2027-01-03',
-      title: '翌週の準備',
+      onLastDay: true,
+      title: '休み明けの準備',
       description: '予定と持ち物を整える',
       defaultMode: 'self',
       self: { minutes: 60, costYen: 0, stamina: -15, spirit: -10 },
-      skip: { note: '翌週の準備は、当日の朝に' },
+      skip: { note: '休み明けの準備は、当日の朝に' },
       categoryEffects: { achievement: 30 },
       isOptional: false,
+    },
+    {
+      id: 'tea-and-book',
+      day: '2027-01-03',
+      notOnLastDay: true,
+      title: 'お茶を飲みながら読書',
+      description: '読みかけの続きから',
+      defaultMode: 'self',
+      self: { minutes: 90, costYen: 0, stamina: -5, spirit: 6 },
+      categoryEffects: { hobby: 60, rest: 30 },
+      isOptional: true,
+    },
+    {
+      id: 'home-movie',
+      day: '2027-01-04',
+      title: '家で映画を1本',
+      description: '毛布とポップコーンを用意して',
+      defaultMode: 'self',
+      self: { minutes: 120, costYen: 0, stamina: -6, spirit: 8 },
+      categoryEffects: { hobby: 120 },
+      isOptional: true,
+    },
+    {
+      id: 'long-walk',
+      day: '2027-01-05',
+      title: '少し遠くまで散歩',
+      description: 'なまった体をほぐす',
+      defaultMode: 'self',
+      self: { minutes: 90, costYen: 0, stamina: -18, spirit: 2 },
+      categoryEffects: { health: 90 },
+      isOptional: true,
     },
   ],
 
@@ -475,7 +535,7 @@ export const GAME_CONFIG: GameConfig = {
       { ages: YOUNGER, title: 'カラオケに急な誘い', line: '声が枯れるまで歌った。' },
       { ages: OLDER, title: '十年ぶりの友だちと再会', line: '十年ぶりなのに、昨日の続きみたいだった。' },
     ] },
-    { id: 'mochi', kind: 'unplanned', title: '餅つきに飛び入り', line: '腕がぱんぱん。お餅は最高。', minutes: 60, costYen: 0, stamina: -18, spirit: 4, effects: { health: 45, relationship: 45 }, until: 16 * 60, days: ['2026-12-30', '2027-01-02', '2027-01-03'], byGender: {
+    { id: 'mochi', kind: 'unplanned', title: '餅つきに飛び入り', line: '腕がぱんぱん。お餅は最高。', minutes: 60, costYen: 0, stamina: -18, spirit: 4, effects: { health: 45, relationship: 45 }, until: 16 * 60, days: ['2026-12-28', '2026-12-29', '2026-12-30', '2027-01-02', '2027-01-03'], byGender: {
       female: { title: '餅つきの、つき手になる', line: '重い杵がきれいに決まって、拍手が起きた。' },
       male: { title: '餅つきの、返し手になる', line: '杵が怖い。でも、息が合うと楽しい。' },
     } },
@@ -501,7 +561,7 @@ export const GAME_CONFIG: GameConfig = {
       { ages: OLDER, title: '押し入れの奥まで片づける', line: '卒業アルバムを見つけて、少し止まった。' },
     ] },
     { id: 'relay', kind: 'unplanned', title: '駅伝の中継につかまる', line: '知らない選手に、本気で泣いた。', minutes: 120, costYen: 0, stamina: 8, spirit: 10, effects: { hobby: 60, rest: 60 }, until: 13 * 60, days: ['2027-01-02', '2027-01-03'] },
-    { id: 'goals', kind: 'unplanned', title: '今年の目標を書きだす', line: '3つに絞ったら、すっきりした。', minutes: 60, costYen: 0, stamina: -6, spirit: -5, effects: { achievement: 90 }, days: ['2027-01-01', '2027-01-02', '2027-01-03'], byAge: [
+    { id: 'goals', kind: 'unplanned', title: '今年の目標を書きだす', line: '3つに絞ったら、すっきりした。', minutes: 60, costYen: 0, stamina: -6, spirit: -5, effects: { achievement: 90 }, days: ['2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'], byAge: [
       { ages: YOUNGER, title: 'やりたいことを100個書く', line: '62個で止まった。十分だ。' },
       { ages: OLDER, title: '後回しの健康診断を予約する', line: 'ずっとあった宿題が、ひとつ消えた。' },
     ] },

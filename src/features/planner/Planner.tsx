@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Guide } from '../../character/Character'
-import { formatDate, formatMinutes, formatProfile, formatYen } from '../../domain/format'
-import type { DayPlan, GameConfig, Plan, PlanSummary, Profile, TaskMode } from '../../domain/types'
+import { formatDate, formatDays, formatMinutes, formatProfile, formatYen } from '../../domain/format'
+import type { DayPlan, GameConfig, Period, Plan, PlanSummary, Profile, TaskMode } from '../../domain/types'
 import { INITIAL_PLAN } from '../../domain/plan'
 import type { PlanStyle } from '../../state/planStorage'
 import { AddTaskDialog } from './AddTaskDialog'
 import { DayTabs } from './DayTabs'
+import { PeriodPicker } from './PeriodPicker'
 import { PlanTotals } from './PlanTotals'
 import { ProfileDialog } from './ProfileDialog'
 import { RoughPlan } from './RoughPlan'
@@ -15,6 +16,7 @@ import './planner.css'
 interface Props {
   config: GameConfig
   profile: Profile
+  period: Period
   plan: Plan
   /** こまかく決めた予定。なければnull */
   ownPlan: Plan | null
@@ -24,6 +26,7 @@ interface Props {
   onAdd: (templateId: string, day: string) => void
   drawRandom: () => Profile
   onProfile: (profile: Profile) => void
+  onPeriod: (period: Period) => void
   onStyle: (style: PlanStyle) => void
   onReplace: (plan: Plan) => void
   onRun: () => void
@@ -31,16 +34,18 @@ interface Props {
 
 function guideFor(summary: PlanSummary, style: PlanStyle): string {
   if (summary.remainingYen < 0) return `${formatYen(-summary.remainingYen)}の借金になるね。精神力が下がるよ。`
-  if (style === 'rough') return 'どんな5日間にする？ 当日の気分で変えてもいいよ。'
+  if (style === 'rough') return `どんな${formatDays(summary.days.length)}にする？ 当日の気分で変えてもいいよ。`
   if (summary.timeSavingTasks.length > 0) return '空いた時間は、ぜんぶ自分のものだよ。'
   if (summary.skippedTasks.length > 0) return 'うん。やらないって決めるのも、いいと思う。'
   return 'これ、誰かにお願いしてもいいんじゃない？'
 }
 
-export function Planner({ config, profile, plan, ownPlan, style, summary, drawRandom, onProfile, onStyle, onReplace, onChange, onAdd, onRun }: Props) {
+export function Planner({ config, profile, period, plan, ownPlan, style, summary, drawRandom, onProfile, onPeriod, onStyle, onReplace, onChange, onAdd, onRun }: Props) {
   const root = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  const [selected, setSelected] = useState(0)
+  const [date, setDate] = useState(period.from)
+  // 期間を変えて見ていた日がなくなったら、初日を見せる
+  const selected = Math.max(0, summary.days.findIndex((d) => d.date === date))
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState(false)
   const day = summary.days[selected]!
@@ -69,7 +74,7 @@ export function Planner({ config, profile, plan, ownPlan, style, summary, drawRa
     <div className="planner" ref={root}>
       <header className="planner-head">
         <div>
-          <h1 tabIndex={-1}>5日間のプラン</h1>
+          <h1 tabIndex={-1}>{formatDays(summary.days.length)}のプラン</h1>
           <button type="button" className="planner-profile num" onClick={() => setEditing(true)}>
             <span>{formatProfile(profile)}</span> <u>変更</u>
           </button>
@@ -83,6 +88,7 @@ export function Planner({ config, profile, plan, ownPlan, style, summary, drawRa
           </button>
         </div>
       </header>
+      <PeriodPicker period={period} onChange={onPeriod} />
 
       {style === 'rough' ? (
         <div className="rough">
@@ -91,7 +97,7 @@ export function Planner({ config, profile, plan, ownPlan, style, summary, drawRa
         </div>
       ) : (
         <>
-          <DayTabs days={summary.days} selected={selected} onSelect={setSelected} />
+          <DayTabs days={summary.days} selected={selected} onSelect={(index) => setDate(summary.days[index]!.date)} />
 
           <div className="day-panel" id="day-panel" role="tabpanel" aria-labelledby={`tab-${day.date}`} ref={panel}>
             <Guide>{line}</Guide>
