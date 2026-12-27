@@ -21,11 +21,15 @@ export function withPeriod(config: GameConfig, { from, to }: Period): GameConfig
   }
 }
 
-/** 初日か最終日を変える。順番が逆になるときは、もう片方を合わせて1日だけの休みにする */
-export function movePeriod(period: Period, change: Partial<Period>): Period {
-  const next = { ...period, ...change }
-  if (next.from <= next.to) return next
-  return change.from ? { from: next.from, to: next.from } : { from: next.to, to: next.to }
+/** 初日か最終日を動かす。もう片方は追い越さず、同じ日(1日だけの休み)で止まる */
+export function movePeriod({ from, to }: Period, end: keyof Period, date: string): Period {
+  return end === 'from' ? { from: date < to ? date : to, to } : { from, to: date > from ? date : from }
+}
+
+/** 押した日に近いほうの端 */
+export function nearestEnd(config: GameConfig, { from, to }: Period, date: string): keyof Period {
+  const at = (value: string) => config.days.findIndex((d) => d.date === value)
+  return at(date) - at(from) < at(to) - at(date) ? 'from' : 'to'
 }
 
 /** 保存データから期間を読む。使えない値なら、初めの期間にする */

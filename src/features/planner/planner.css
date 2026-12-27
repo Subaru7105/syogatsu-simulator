@@ -24,26 +24,6 @@
   font-weight: 700;
   text-underline-offset: 3px;
 }
-.period {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 2px 16px 10px;
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-.period select {
-  min-height: 44px;
-  min-width: 88px;
-  padding: 4px 8px;
-  font: inherit;
-  /* 16px未満だと、iPhoneで選ぶときに画面が拡大される */
-  font-size: 1rem;
-  color: inherit;
-  background: #fff;
-  border: 2px solid var(--ink);
-  border-radius: 0;
-}
 .style-switch {
   display: flex;
   flex-shrink: 0;

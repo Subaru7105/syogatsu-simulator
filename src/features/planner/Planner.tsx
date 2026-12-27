@@ -3,6 +3,7 @@ import { Guide } from '../../character/Character'
 import { formatDate, formatDays, formatMinutes, formatProfile, formatYen } from '../../domain/format'
 import type { DayPlan, GameConfig, Period, Plan, PlanSummary, Profile, TaskMode } from '../../domain/types'
 import { INITIAL_PLAN } from '../../domain/plan'
+import { availableMinutes } from '../../domain/planSummary'
 import type { PlanStyle } from '../../state/planStorage'
 import { AddTaskDialog } from './AddTaskDialog'
 import { DayTabs } from './DayTabs'
@@ -88,7 +89,7 @@ export function Planner({ config, profile, period, plan, ownPlan, style, summary
           </button>
         </div>
       </header>
-      <PeriodPicker period={period} onChange={onPeriod} />
+      <PeriodPicker period={period} days={summary.days} capacity={availableMinutes(config)} onChange={onPeriod} />
 
       {style === 'rough' ? (
         <div className="rough">

@@ -10,7 +10,7 @@ import { AVATAR_PRESETS, optionsOf, PART_IDS, type Avatar } from '../src/domain/
 import { compose } from '../src/character/parts'
 import { drawProfile, withProfile } from '../src/domain/profile'
 import { parseSavedRun } from '../src/domain/savedRun'
-import { movePeriod, parsePeriod, withPeriod } from '../src/domain/period'
+import { movePeriod, nearestEnd, parsePeriod, withPeriod } from '../src/domain/period'
 import type { GameConfig, LifeState, Plan } from '../src/domain/types'
 
 /** 初めの期間(12/30〜1/3)の設定 */
@@ -100,9 +100,11 @@ describe('休みの期間', () => {
   })
   it('初日と最終日の順番は逆にならず、使えない保存は初めの期間にする', () => {
     const period = C.period.default
-    expect(movePeriod(period, { from: '2026-12-28' })).toEqual({ from: '2026-12-28', to: period.to })
-    expect(movePeriod(period, { from: '2027-01-05' })).toEqual({ from: '2027-01-05', to: '2027-01-05' })
-    expect(movePeriod(period, { to: '2026-12-29' })).toEqual({ from: '2026-12-29', to: '2026-12-29' })
+    expect(movePeriod(period, 'from', '2026-12-28')).toEqual({ from: '2026-12-28', to: period.to })
+    // もう片方の端は動かさず、同じ日で止まる
+    expect(movePeriod(period, 'from', '2027-01-05')).toEqual({ from: period.to, to: period.to })
+    expect(movePeriod(period, 'to', '2026-12-29')).toEqual({ from: period.from, to: period.from })
+    expect(['2026-12-28', '2026-12-31', '2027-01-02', '2027-01-05'].map((d) => nearestEnd(GAME_CONFIG, period, d))).toEqual(['from', 'from', 'to', 'to'])
     for (const bad of [null, 'x', {}, { from: '2026-12-27', to: '2027-01-03' }, { from: '2027-01-03', to: '2026-12-30' }]) expect(parsePeriod(GAME_CONFIG, bad)).toEqual(period)
   })
 })

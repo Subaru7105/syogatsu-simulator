@@ -22,7 +22,7 @@ At the user's request the instant simulation became a day-by-day life the player
 
 **Looking back** — the result shows a timeline (`いつ何をしたか`) of every action by day and time. The last 20 finished runs are stored on the device only and can be opened from the result and landing screens (`これまでの記録`).
 
-**Holiday period** — two selects under the plan title set the first and last day, from 1 to 9 days within 12/28–1/5. The default is 12/30–1/3 and the choice is remembered. If the order would be reversed, the holiday becomes that single day.
+**Holiday period** — an equalizer-style bar under the plan title sets the first and last day with two handles, from 1 to 9 days within 12/28–1/5. Each day is a tick with five blocks; days in the holiday light up as high as their planned time. Dragging, arrow keys and tapping a day all work. The default is 12/30–1/3 and the choice is remembered. The handles cannot pass each other; they stop at a single day.
 - Dated items stay on their date and disappear when it is outside the period; edits to them are kept and return with the date. `洗濯` and `休み明けの準備` always move to the last day. 12/28, 12/29, 1/4 and 1/5 have one light item each, and so does 1/3 when it is not the last day.
 - Score targets scale with the number of days, so periods stay comparable. Money on hand does not change.
 - Text such as `5日間` follows the chosen length. A run keeps its own period when paused, and records show it.

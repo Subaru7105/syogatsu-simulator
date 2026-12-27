@@ -256,14 +256,33 @@ for (const [screen, use] of Object.entries(SCREENS)) {
     })
 
     test('休みの期間を12/28〜1/5で変えられ、9日間でも1日だけでも遊べる', async ({ page }) => {
-      const from = page.getByRole('combobox', { name: '初日' })
-      const to = page.getByRole('combobox', { name: '最終日' })
+      const from = page.getByRole('slider', { name: '初日' })
+      const to = page.getByRole('slider', { name: '最終日' })
       const tabs = page.getByRole('tab')
       await start(page)
-      await expect(from).toHaveValue('2026-12-30')
-      await expect(to).toHaveValue('2027-01-03')
-      await from.selectOption('12/28')
-      await to.selectOption('1/5')
+      const eq = page.locator('.eq-track')
+      /** つまみを、日の境目の番号(0〜9)まで引っぱる */
+      const drag = async (edge: number, target: number) => {
+        await eq.scrollIntoViewIfNeeded()
+        const box = (await eq.boundingBox())!
+        const x = (n: number) => box.x + (box.width / 9) * n
+        await page.mouse.move(x(edge), box.y + 17)
+        await page.mouse.down()
+        await page.mouse.move(x(target), box.y + 17, { steps: 6 })
+        await page.mouse.up()
+      }
+      await expect(from).toHaveAttribute('aria-valuetext', '12/30')
+      await expect(to).toHaveAttribute('aria-valuetext', '1/3')
+      await expect(page.locator('.eq-day.is-on')).toHaveCount(5)
+      await page.screenshot({ path: `test-results/shots/${screen}-period-default.png` })
+      // 引っぱっても、キーボードでも、日付を押しても動く
+      await drag(2, 0)
+      await expect(from).toHaveAttribute('aria-valuetext', '12/28')
+      await to.focus()
+      await page.keyboard.press('ArrowRight')
+      await expect(to).toHaveAttribute('aria-valuetext', '1/4')
+      await page.locator('.eq-day', { hasText: '1/5' }).click({ position: { x: 8, y: 40 } })
+      await expect(to).toHaveAttribute('aria-valuetext', '1/5')
       await expect(page.getByRole('heading', { name: '9日間のプラン' })).toBeVisible()
       await expect(tabs).toHaveText(['12/28', '12/29', ...DATES, '1/4', '1/5'])
       // 見ていた日のまま。横に送って、選んだ日が見える
@@ -291,11 +310,16 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await expect(page.getByRole('heading', { level: 1 })).toContainText('この9日間の満足度')
       await expect(page.getByRole('list', { name: '1/5にしたこと' })).toBeVisible()
 
-      // 最終日を初日より前にすると、その日だけの休みになる
+      // もう片方のつまみは追い越さず、1日だけの休みで止まる。重ならないので、そこからも広げられる
       await page.getByRole('button', { name: '1つ変えて再挑戦' }).click()
-      await from.selectOption('1/2')
-      await to.selectOption('12/31')
-      await expect(from).toHaveValue('2026-12-31')
+      await drag(0, 3)
+      await drag(9, 1)
+      await expect(from).toHaveAttribute('aria-valuetext', '12/31')
+      await expect(to).toHaveAttribute('aria-valuetext', '12/31')
+      await page.screenshot({ path: `test-results/shots/${screen}-period-1day.png` })
+      await drag(4, 6)
+      await expect(tabs).toHaveText(['12/31', '1/1', '1/2'])
+      await drag(6, 4)
       await expect(page.getByRole('heading', { name: '1日のプラン' })).toBeVisible()
       await expect(tabs).toHaveText(['12/31'])
       await begin(page)
