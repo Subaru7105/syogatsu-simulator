@@ -17,7 +17,7 @@ export function formatMinutes(minutes: number): string {
 
 export const formatYen = (yen: number) => `¥${yen.toLocaleString('ja-JP')}`
 
-const GENDER_LABELS: Record<Gender, string> = { female: '女性', male: '男性' }
+export const GENDER_LABELS: Record<Gender, string> = { female: '女性', male: '男性' }
 
 export const formatProfile = (p: Profile) => `${p.age}歳・${GENDER_LABELS[p.gender]}・所持金${formatYen(p.moneyYen)}`
 

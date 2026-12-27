@@ -49,8 +49,9 @@ export function App() {
     if (!isPreset(config, plan)) setOwnPlan(plan)
     setPlan(next)
   }
+  const drawRandom = () => drawProfile(GAME_CONFIG, newSeed())
   const meetSomeone = () => {
-    setProfile(drawProfile(GAME_CONFIG, newSeed()))
+    setProfile(drawRandom())
     setScreen('planner')
   }
 
@@ -66,6 +67,8 @@ export function App() {
             ownPlan={isPreset(config, plan) ? ownPlan : plan}
             style={style}
             summary={summary}
+            drawRandom={drawRandom}
+            onProfile={setProfile}
             onStyle={setStyle}
             onReplace={replacePlan}
             onAdd={(id, day) => setPlan((p) => addTask(config, p, id, day))}
@@ -94,6 +97,7 @@ export function App() {
               setScreen('planner')
             }}
             onNewPerson={meetSomeone}
+            onTitle={() => setScreen('landing')}
             onReset={() => {
               replacePlan(INITIAL_PLAN)
               setScreen('planner')

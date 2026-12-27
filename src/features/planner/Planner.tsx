@@ -7,6 +7,7 @@ import type { PlanStyle } from '../../state/planStorage'
 import { AddTaskDialog } from './AddTaskDialog'
 import { DayTabs } from './DayTabs'
 import { PlanTotals } from './PlanTotals'
+import { ProfileDialog } from './ProfileDialog'
 import { RoughPlan } from './RoughPlan'
 import { TaskCard } from './TaskCard'
 import './planner.css'
@@ -21,6 +22,8 @@ interface Props {
   summary: PlanSummary
   onChange: (taskId: string, mode: TaskMode) => void
   onAdd: (templateId: string, day: string) => void
+  drawRandom: () => Profile
+  onProfile: (profile: Profile) => void
   onStyle: (style: PlanStyle) => void
   onReplace: (plan: Plan) => void
   onRun: () => void
@@ -34,17 +37,19 @@ function guideFor(summary: PlanSummary, style: PlanStyle): [Expression, string] 
   return ['thinking', 'これ、誰かにお願いしてもいいんじゃない？']
 }
 
-export function Planner({ config, profile, plan, ownPlan, style, summary, onStyle, onReplace, onChange, onAdd, onRun }: Props) {
+export function Planner({ config, profile, plan, ownPlan, style, summary, drawRandom, onProfile, onStyle, onReplace, onChange, onAdd, onRun }: Props) {
+  const root = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState(0)
   const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState(false)
   const day = summary.days[selected]!
   /** 足した・外した・閉じたあとに、フォーカスを移す先 */
   const focusNext = useRef<string | null>(null)
 
   useEffect(() => {
-    if (!focusNext.current || adding) return
-    const target = panel.current?.querySelector<HTMLElement>(focusNext.current)
+    if (!focusNext.current || adding || editing) return
+    const target = root.current?.querySelector<HTMLElement>(focusNext.current)
     focusNext.current = null
     target?.focus({ preventScroll: true })
     target?.scrollIntoView({ block: 'nearest' })
@@ -61,11 +66,13 @@ export function Planner({ config, profile, plan, ownPlan, style, summary, onStyl
   const [expression, line] = guideFor(summary, style)
   const changed = Object.keys(plan).length > 0
   return (
-    <div className="planner">
+    <div className="planner" ref={root}>
       <header className="planner-head">
         <div>
           <h1 tabIndex={-1}>5日間のプラン</h1>
-          <p className="num">{formatProfile(profile)}</p>
+          <button type="button" className="planner-profile num" onClick={() => setEditing(true)}>
+            <span>{formatProfile(profile)}</span> <u>変更</u>
+          </button>
         </div>
         <div className="style-switch" role="group" aria-label="計画の決め方">
           <button type="button" aria-pressed={style === 'rough'} onClick={() => onStyle('rough')}>
@@ -105,6 +112,23 @@ export function Planner({ config, profile, plan, ownPlan, style, summary, onStyl
             )}
           </div>
         </>
+      )}
+
+      {editing && (
+        <ProfileDialog
+          config={config}
+          profile={profile}
+          drawRandom={drawRandom}
+          onSave={(next) => {
+            focusNext.current = '.planner-profile'
+            onProfile(next)
+            setEditing(false)
+          }}
+          onClose={() => {
+            focusNext.current = '.planner-profile'
+            setEditing(false)
+          }}
+        />
       )}
 
       {adding && (

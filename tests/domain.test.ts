@@ -58,8 +58,8 @@ describe('借金', () => {
     expect(night(C.budgetYen)).toEqual({ stamina: 85, spirit: 60 })
     expect(night(C.budgetYen + 1)).toEqual({ stamina: 85, spirit: 50 })
   })
-  it('所持金が最少で、いちばんお金のかかる過ごし方でも、5日間を最後まで暮らせる', () => {
-    const least = withProfile(C, { age: 30, gender: 'female', moneyYen: C.profile.moneyYen[0] })
+  it('所持金¥0で、いちばんお金のかかる過ごし方でも、5日間を最後まで暮らせる', () => {
+    const least = withProfile(C, { age: 30, gender: 'female', moneyYen: C.profile.limits.moneyYen[0] })
     for (let seed = 0; seed < 20; seed++) expect(wholeLife(buyAll, seed, least).records).toHaveLength(5)
   })
 })
@@ -82,7 +82,7 @@ describe('主人公', () => {
     expect(Math.abs(mean(f!.map((p) => p.moneyYen)) - mean(m!.map((p) => p.moneyYen)))).toBeLessThan(1500)
   })
   it('年齢で予定外の出来事が変わり、点数は変わらない', () => {
-    const lives = [20, 25, 26, 32, 33, 39].map((age) => {
+    const lives = [18, 25, 26, 32, 33, 99].map((age) => {
       const config = withProfile(C, { age, gender: 'female', moneyYen: C.budgetYen })
       const events = config.activities.filter((a) => a.kind === 'unplanned').map((a) => a.title)
       const scores = Array.from({ length: 20 }, (_, seed) => resultOf(config, wholeLife({}, seed, config)).overallScore)

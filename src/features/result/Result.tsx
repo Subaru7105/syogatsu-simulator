@@ -10,10 +10,11 @@ interface Props {
   result: LifeResult
   onRetry: () => void
   onNewPerson: () => void
+  onTitle: () => void
   onReset: () => void
 }
 
-export function Result({ profile, summary, result, onRetry, onNewPerson, onReset }: Props) {
+export function Result({ profile, summary, result, onRetry, onNewPerson, onTitle, onReset }: Props) {
   const over = result.remainingYen < 0
   const idea = nextTimeSavingIdea(summary)
   return (
@@ -147,6 +148,9 @@ export function Result({ profile, summary, result, onRetry, onNewPerson, onReset
         </button>
         <button type="button" className="text-button" onClick={onReset}>
           初期プランに戻す
+        </button>
+        <button type="button" className="text-button" onClick={onTitle}>
+          タイトルへ戻る
         </button>
       </section>
       <p className="result-note">点数と費用はゲーム内の目安です。実際の幸福度や料金を示すものではありません。</p>

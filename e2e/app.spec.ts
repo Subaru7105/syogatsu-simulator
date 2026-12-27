@@ -11,10 +11,10 @@ const begin = (page: Page) => page.getByRole('button', { name: 'この予定で1
 const openDay = (page: Page, date: string) => page.getByRole('tab', { name: date }).click()
 const DATES = ['12/30', '12/31', '1/1', '1/2', '1/3']
 const totals = (page: Page) => page.getByRole('region', { name: 'プランの合計' })
-const profile = (page: Page) => page.locator('.planner-head p')
+const profile = (page: Page) => page.locator('.planner-profile span')
 /** ランダムに決まった所持金から費用を引いた、合計欄の表示 */
 const moneyAfter = async (page: Page, cost: number) => {
-  const left = Number((await profile(page).textContent())!.split('¥')[1]!.replace(',', '')) - cost
+  const left = Number((await profile(page).textContent())!.split('¥')[1]!.replaceAll(',', '')) - cost
   return `${left < 0 ? '借金' : ''}¥${Math.abs(left).toLocaleString('ja-JP')}`
 }
 const choices = (page: Page) => page.getByRole('list', { name: '何をする？' }).getByRole('button')
@@ -91,6 +91,56 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       // 21歳なので、「急に模様替えしたい」の代わりに若い人の出来事が出る
       await expect(choices(page).filter({ hasText: '予定外' })).toContainText('棚を自作してみる')
       await page.screenshot({ path: `test-results/shots/${screen}-male-life.png` })
+    })
+
+    test('年齢・性別・所持金を自由に決められ、終わったらタイトルへ戻れる', async ({ page }) => {
+      await start(page)
+      const open = page.getByRole('button', { name: /所持金.*変更/ })
+      const dialog = page.getByRole('dialog', { name: '主人公の設定' })
+      const before = (await profile(page).textContent())!
+      await open.click()
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+      await expect(open).toBeFocused()
+
+      await open.click()
+      const age = dialog.getByLabel('年齢')
+      const money = dialog.getByLabel('所持金')
+      const save = dialog.getByRole('button', { name: 'この設定にする' })
+      await age.fill('17')
+      await save.click()
+      // 範囲の外と空欄は、保存せずに知らせる
+      await expect(dialog).toBeVisible()
+      await expect(age).toBeFocused()
+      await age.fill('58')
+      await dialog.getByRole('radio', { name: '男性' }).check()
+      await money.fill('')
+      await save.click()
+      await expect(money).toBeFocused()
+      await money.fill('3000')
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: `test-results/shots/${screen}-profile.png` })
+      expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id} ${v.nodes[0]?.html}`)).toEqual([])
+      await save.click()
+      await expect(profile(page)).toHaveText('58歳・男性・所持金¥3,000')
+      await expect(open).toBeFocused()
+      await expect(totals(page)).toContainText('借金¥11,000')
+
+      await open.click()
+      await dialog.getByRole('button', { name: 'ランダムで決め直す' }).click()
+      await dialog.getByRole('button', { name: '閉じる' }).click()
+      await expect(profile(page)).toHaveText('58歳・男性・所持金¥3,000')
+      await open.click()
+      await dialog.getByRole('button', { name: 'ランダムで決め直す' }).click()
+      await save.click()
+      await expect(profile(page)).toHaveText(before)
+
+      await begin(page)
+      await autoLife(page)
+      await page.getByRole('button', { name: 'タイトルへ戻る' }).click()
+      await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+      await page.getByRole('button', { name: '正月休みをシミュレーション' }).click()
+      await expect(page.getByRole('heading', { name: '5日間のプラン' })).toBeVisible()
     })
 
     test('最初はざっくり選ぶだけで始められ、こまかく決めた予定にも戻せる', async ({ page }) => {

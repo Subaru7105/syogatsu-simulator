@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { REQUEST_FORM_URL } from '../../config/links'
 import { AXIS_LABELS, formatDate, formatDelta, formatMinutes, formatYen } from '../../domain/format'
 import { isAdded, searchTemplates } from '../../domain/plan'
 import { AXES, type DayPlan, type Plan, type TaskTemplate } from '../../domain/types'
+import { SheetDialog } from './SheetDialog'
 import './addTaskDialog.css'
 
 interface Props {
@@ -13,34 +14,13 @@ interface Props {
   onClose: () => void
 }
 
-/** 予定を探して足す。閉じる操作(Escや戻るジェスチャー)とフォーカスの閉じ込めは、標準のdialogに任せる */
+/** 予定を探して足す */
 export function AddTaskDialog({ day, plan, templates, onAdd, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
   const found = searchTemplates(templates, query)
 
-  useEffect(() => {
-    const element = dialog.current!
-    element.showModal()
-    // 後ろのプラン画面が、一緒にスクロールしないようにする
-    document.documentElement.classList.add('is-locked')
-    return () => {
-      document.documentElement.classList.remove('is-locked')
-      element.close()
-    }
-  }, [])
-
   return (
-    <dialog
-      ref={dialog}
-      className="add-dialog"
-      aria-labelledby="add-title"
-      onCancel={(e) => {
-        e.preventDefault()
-        onClose()
-      }}
-      onClick={(e) => e.target === dialog.current && onClose()}
-    >
+    <SheetDialog className="add-dialog" labelledBy="add-title" onClose={onClose}>
       <div className="add-body">
         <header>
           {/* 検索欄に自動で合わせると、スマホではキーボードが一覧を隠すため、見出しに合わせる */}
@@ -99,6 +79,6 @@ export function AddTaskDialog({ day, plan, templates, onAdd, onClose }: Props) {
           )}
         </footer>
       </div>
-    </dialog>
+    </SheetDialog>
   )
 }

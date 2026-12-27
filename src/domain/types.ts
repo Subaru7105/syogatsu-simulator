@@ -208,6 +208,8 @@ export interface GameConfig {
     age: [number, number]
     moneyYen: [number, number]
     moneyStepYen: number
+    /** 自分で決めるときに入れられる範囲 */
+    limits: { age: [number, number]; moneyYen: [number, number] }
   }
   targetMinutes: AxisMinutes
   life: {
