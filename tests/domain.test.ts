@@ -3,7 +3,7 @@ import { GAME_CONFIG as C } from '../src/config/gameConfig'
 import { explainResult, nextTimeSavingIdea } from '../src/domain/feedback'
 import { formatClock, formatDate, formatDelta, formatMinutes, formatYen } from '../src/domain/format'
 import { autoDay, choicesFor, choose, isLastDay, remainingTasks, resultOf, startLife, wakeUp } from '../src/domain/life'
-import { INITIAL_PLAN, modeOf, parsePlan, setTaskMode } from '../src/domain/plan'
+import { addTask, INITIAL_PLAN, modeOf, parsePlan, searchTemplates, setTaskMode, tasksOf } from '../src/domain/plan'
 import { availableMinutes, summarizePlan } from '../src/domain/planSummary'
 import type { GameConfig, LifeState, Plan } from '../src/domain/types'
 
@@ -24,7 +24,7 @@ describe('設定データ', () => {
     expect(dates).toEqual(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'])
     for (const t of C.tasks) expect(dates).toContain(t.day)
     for (const a of C.activities) for (const d of a.days ?? []) expect(dates).toContain(d)
-    const ids = [...C.tasks, ...C.activities].map((x) => x.id)
+    const ids = [...C.tasks, ...C.extraTasks, ...C.activities].map((x) => x.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
   it('時間を買う選択は、短く、高く、楽になる', () => {
@@ -67,6 +67,59 @@ describe('プラン', () => {
   it('1日に収まらない予定は、超えた分を出す', () => {
     const long: GameConfig = { ...C, tasks: [{ ...C.tasks[0]!, self: { minutes: 721, costYen: 0, stamina: 0, spirit: 0 } }] }
     expect(summarizePlan(long, {}).days[0]).toMatchObject({ freeMinutes: 0, overrunMinutes: 1 })
+  })
+})
+
+describe('予定の追加', () => {
+  const day = '2026-12-30'
+  const id = `declutter@${day}`
+  it('選んだ日にだけ足され、時間・お金・満足度に反映される', () => {
+    const plan = addTask(C, {}, 'movie', day)
+    const s = summarizePlan(C, plan)
+    expect(s.days.map((d) => d.tasks.length)).toEqual([4, 2, 2, 3, 2])
+    expect(s.days[0]).toMatchObject({ freeMinutes: 60 })
+    expect(s.costYen).toBe(16_000)
+    expect(s.axisScores.hobby).toBeGreaterThan(summarizePlan(C, {}).axisScores.hobby)
+  })
+  it('同じ日に2つは足せず、別の日には足せる。知らない予定や日付は無視する', () => {
+    const plan = addTask(C, {}, 'movie', day)
+    expect(addTask(C, plan, 'movie', day)).toBe(plan)
+    expect(Object.keys(addTask(C, plan, 'movie', '2027-01-02'))).toHaveLength(2)
+    expect(addTask(C, plan, 'unknown', day)).toBe(plan)
+    expect(addTask(C, plan, 'movie', '2027-01-04')).toBe(plan)
+  })
+  it('時間を買っても順番は変わらず、元に戻せる。外すと消える', () => {
+    let plan = addTask(C, addTask(C, {}, 'declutter', day), 'movie', day)
+    const order = Object.keys(plan)
+    plan = setTaskMode(C, plan, id, 'timeSaving')
+    expect(Object.keys(plan)).toEqual(order)
+    expect(summarizePlan(C, plan).timeSavingTasks.map((t) => t.title)).toEqual(['断捨離する'])
+    plan = setTaskMode(C, plan, id, 'self')
+    expect(plan[id]).toBe('self')
+    expect(Object.keys(setTaskMode(C, plan, id, 'skip'))).toEqual([`movie@${day}`])
+  })
+  it('当日の「予定通り」に出て、終えると消える', () => {
+    const plan = { ...addTask(C, {}, 'nothing', day), cleaning: 'skip', shopping: 'skip', 'hobby-time': 'skip' } as Plan
+    expect(find(at(), 'plan', plan)).toMatchObject({ title: '何もしない時間', minutes: 120 })
+    const after = choose(C, plan, at(), `nothing@${day}`)
+    expect(after.earned.rest).toBe(120)
+    expect(remainingTasks(C, plan, after)).toEqual([])
+  })
+  it('保存して読み直しても同じ。壊れた値は捨てる', () => {
+    const plan = setTaskMode(C, addTask(C, {}, 'declutter', day), id, 'timeSaving')
+    expect(parsePlan(C, JSON.parse(JSON.stringify(plan)))).toEqual(plan)
+    expect(parsePlan(C, { 'movie@2027-01-04': 'self', 'movie@': 'self', [`movie@${day}@x`]: 'self', [`none@${day}`]: 'self', cleaning: 'self' })).toEqual({})
+    expect(tasksOf(C, {})).toHaveLength(12)
+  })
+  it('ひらがな・カタカナ・全角・言いかえで探せる', () => {
+    const ids = (q: string) => searchTemplates(C.extraTasks, q).map((t) => t.id)
+    expect(ids('  ')).toHaveLength(C.extraTasks.length)
+    expect(ids('えいが')).toContain('movie')
+    expect(ids('エイガ')).toContain('movie')
+    expect(ids('ＤＩＹ')).toEqual(['craft'])
+    expect(ids('筋トレ')).toEqual(['gym'])
+    expect(ids('温泉　露天')).toEqual(['onsen'])
+    expect(ids('宇宙旅行')).toEqual([])
   })
 })
 

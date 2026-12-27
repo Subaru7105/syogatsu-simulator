@@ -1,7 +1,5 @@
 import { AXIS_LABELS, formatMinutes, formatYen } from '../../domain/format'
-import type { ActivityAxis, GameConfig, PlanSummary } from '../../domain/types'
-
-const PLAN_AXES: ActivityAxis[] = ['hobby', 'achievement', 'relationship', 'health']
+import { AXES, type GameConfig, type PlanSummary } from '../../domain/types'
 
 /** 画面の下に常に見せる、時間・お金と、予定だけで貯まる満足度 */
 export function PlanTotals({ config, summary, onRun }: { config: GameConfig; summary: PlanSummary; onRun: () => void }) {
@@ -19,7 +17,7 @@ export function PlanTotals({ config, summary, onRun }: { config: GameConfig; sum
         </div>
       </dl>
       <ul className="summary-axes" aria-label="予定だけで貯まる満足度">
-        {PLAN_AXES.map((axis) => (
+        {AXES.map((axis) => (
           <li key={axis}>
             <span>{AXIS_LABELS[axis]}</span>
             <span className="visually-hidden">{Math.round(summary.axisScores[axis])}点</span>

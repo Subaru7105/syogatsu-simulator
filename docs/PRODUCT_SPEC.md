@@ -14,6 +14,8 @@ At the user's request the instant simulation became a day-by-day life the player
 
 **Flow:** landing → decide the five-day plan → live days 1–5 → result. The plan can still be started without changing anything.
 
+**Adding plan items** — a wide `＋` button under each day opens a dialog with a searchable catalogue. An item can be added once per day, supports the same options as other items, and can be removed. Free-text items are still out of scope; a link to a Google Form lets players request missing ones (`src/config/links.ts`).
+
 **One day**
 - The day starts in the morning (08:00). Breakfast, lunch and dinner/bath pass automatically (240 minutes in total).
 - The player repeatedly picks one of 3–4 choices. Each choice advances the clock and changes the gauges.

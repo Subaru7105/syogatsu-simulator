@@ -76,6 +76,54 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await expect(page.getByText('まだ眠い')).toBeVisible()
     })
 
+    test('「+」から予定を探して足し、当日の選択に出て、外すこともできる', async ({ page }) => {
+      await start(page)
+      const plus = page.getByRole('button', { name: '12/30に予定を追加' })
+      const dialog = page.getByRole('dialog', { name: '12/30に予定を追加' })
+      await expect(page.getByRole('button', { name: /に予定を追加$/ })).toHaveCount(5)
+      await plus.click()
+      await expect(dialog).toBeInViewport({ ratio: 0.9 })
+      // キーボードが一覧を隠さないよう、検索欄には自動で合わせない
+      await expect(dialog.getByRole('searchbox')).not.toBeFocused()
+      await dialog.getByRole('searchbox').fill('宇宙旅行')
+      await expect(dialog.getByText('「宇宙旅行」は、まだ一覧にありません。')).toBeVisible()
+      // ブラウザ標準の動きで、1回目のEscは検索の文字を消し、2回目で閉じる
+      await page.keyboard.press('Escape')
+      await expect(dialog.getByRole('searchbox')).toHaveValue('')
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+      await expect(plus).toBeFocused()
+
+      await plus.click()
+      await dialog.getByRole('searchbox').fill('だんしゃり')
+      await page.screenshot({ path: `test-results/shots/${screen}-search.png` })
+      await dialog.getByRole('button', { name: /断捨離する/ }).click()
+      await expect(dialog).toHaveCount(0)
+      await expect(page.locator('[data-task^="declutter@"]')).toBeFocused()
+      await expect(page.locator('[data-task^="declutter@"]')).toBeInViewport()
+      await expect(totals(page)).toContainText('29時間')
+      await page.getByRole('button', { name: /^断捨離するの時間を買う/ }).click()
+      await expect(totals(page)).toContainText('31時間')
+
+      await plus.click()
+      await expect(dialog.getByRole('button', { name: /断捨離する/ })).toBeDisabled()
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: `test-results/shots/${screen}-add.png` })
+      expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id} ${v.nodes[0]?.html}`)).toEqual([])
+      await dialog.getByRole('button', { name: '閉じる' }).click()
+
+      // 読み直しても残り、当日の選択肢に出る
+      await start(page)
+      for (const name of ['大掃除', '年末の買い出し', '趣味の時間']) await page.getByRole('button', { name: `${name}を今回はやめる` }).click()
+      await begin(page)
+      await expect(choices(page).first()).toContainText('不用品回収に来てもらう')
+
+      await start(page)
+      await page.getByRole('button', { name: '断捨離するを予定から外す' }).click()
+      await expect(page.locator('[data-task^="declutter@"]')).toHaveCount(0)
+      await expect(plus).toBeFocused()
+    })
+
     for (const reducedMotion of ['no-preference', 'reduce'] as const) {
       test(`選んだあと、時計が一瞬でも戻らない（動き: ${reducedMotion}）`, async ({ page }) => {
         await page.emulateMedia({ reducedMotion })

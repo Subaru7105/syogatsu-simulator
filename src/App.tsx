@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { GAME_CONFIG } from './config/gameConfig'
 import { autoDay, choose, isLastDay, resultOf, startLife, wakeUp } from './domain/life'
-import { INITIAL_PLAN, setTaskMode } from './domain/plan'
+import { addTask, INITIAL_PLAN, setTaskMode } from './domain/plan'
 import { summarizePlan } from './domain/planSummary'
 import type { LifeState } from './domain/types'
 import { Landing } from './features/landing/Landing'
@@ -42,7 +42,9 @@ export function App() {
       {screen === 'planner' && (
         <Planner
           config={GAME_CONFIG}
+          plan={plan}
           summary={summary}
+          onAdd={(id, day) => setPlan((p) => addTask(GAME_CONFIG, p, id, day))}
           onChange={(id, mode) => setPlan((p) => setTaskMode(GAME_CONFIG, p, id, mode))}
           onReset={() => setPlan(INITIAL_PLAN)}
           onRun={begin}

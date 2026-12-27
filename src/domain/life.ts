@@ -1,3 +1,4 @@
+import { tasksOf } from './plan'
 import { planTask } from './planSummary'
 import {
   AXES,
@@ -63,7 +64,7 @@ export function startLife(config: GameConfig, seed: number): LifeState {
 /** 今日の予定のうち、やめておらず、まだ終わっていないもの */
 export function remainingTasks(config: GameConfig, plan: Plan, state: LifeState): TaskDefinition[] {
   const { date } = today(config, state)
-  return config.tasks.filter(
+  return tasksOf(config, plan).filter(
     (t) => t.day === date && planTask(plan, t).mode !== 'skip' && !state.log.some((l) => l.kind === 'plan' && l.id === t.id),
   )
 }

@@ -1,5 +1,5 @@
-import { modeOf } from './plan'
-import type { ActivityAxis, DayDefinition, DayPlan, GameConfig, Plan, PlannedTask, PlanSummary, TaskDefinition } from './types'
+import { modeOf, tasksOf } from './plan'
+import type { Axis, DayDefinition, DayPlan, GameConfig, Plan, PlannedTask, PlanSummary, TaskDefinition } from './types'
 
 const NOTHING = { minutes: 0, costYen: 0, stamina: 0, spirit: 0 }
 const sum = (values: number[]) => values.reduce((total, v) => total + v, 0)
@@ -16,7 +16,7 @@ export const availableMinutes = (config: GameConfig) =>
   config.life.bedtime - config.life.wakeAt - sum(config.life.routines.map((r) => r.minutes))
 
 function planDay(config: GameConfig, plan: Plan, day: DayDefinition): DayPlan {
-  const tasks = config.tasks.filter((t) => t.day === day.date).map((t) => planTask(plan, t))
+  const tasks = tasksOf(config, plan).filter((t) => t.day === day.date).map((t) => planTask(plan, t))
   const taskMinutes = sum(tasks.map((t) => t.used.minutes))
   const left = availableMinutes(config) - taskMinutes
   return {
@@ -34,7 +34,7 @@ export function summarizePlan(config: GameConfig, plan: Plan): PlanSummary {
   const days = config.days.map((d) => planDay(config, plan, d))
   const planned = days.flatMap((d) => d.tasks)
   const costYen = sum(planned.map((t) => t.used.costYen))
-  const score = (axis: ActivityAxis) => {
+  const score = (axis: Axis) => {
     const minutes = sum(planned.filter((t) => t.mode !== 'skip').map((t) => t.task.categoryEffects[axis] ?? 0))
     return Math.min(100, (minutes / config.targetMinutes[axis]) * 100)
   }
@@ -44,6 +44,7 @@ export function summarizePlan(config: GameConfig, plan: Plan): PlanSummary {
     costYen,
     remainingYen: config.budgetYen - costYen,
     axisScores: {
+      rest: score('rest'),
       hobby: score('hobby'),
       achievement: score('achievement'),
       relationship: score('relationship'),

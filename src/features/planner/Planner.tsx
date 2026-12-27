@@ -1,15 +1,19 @@
+import { useEffect, useRef, useState } from 'react'
 import { Guide, type Expression } from '../../character/Character'
 import { formatDate, formatMinutes } from '../../domain/format'
 import { availableMinutes } from '../../domain/planSummary'
-import type { DayPlan, GameConfig, PlanSummary, TaskMode } from '../../domain/types'
+import type { DayPlan, GameConfig, Plan, PlanSummary, TaskMode } from '../../domain/types'
+import { AddTaskDialog } from './AddTaskDialog'
 import { PlanTotals } from './PlanTotals'
 import { TaskCard } from './TaskCard'
 import './planner.css'
 
 interface Props {
   config: GameConfig
+  plan: Plan
   summary: PlanSummary
   onChange: (taskId: string, mode: TaskMode) => void
+  onAdd: (templateId: string, day: string) => void
   onReset: () => void
   onRun: () => void
 }
@@ -21,9 +25,23 @@ function guideFor(summary: PlanSummary): [Expression, string] {
   return ['thinking', 'これ、誰かにお願いしてもいいんじゃない？']
 }
 
-export function Planner({ config, summary, onChange, onReset, onRun }: Props) {
+export function Planner({ config, plan, summary, onChange, onAdd, onReset, onRun }: Props) {
+  const board = useRef<HTMLDivElement>(null)
+  const [addingTo, setAddingTo] = useState<string | null>(null)
+  const addingDay = summary.days.find((d) => d.date === addingTo)
+  /** 足した・外した・閉じたあとに、フォーカスを移す先 */
+  const focusNext = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (!focusNext.current || addingTo) return
+    const target = board.current?.querySelector<HTMLElement>(focusNext.current)
+    focusNext.current = null
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'nearest' })
+  })
+
   const [expression, line] = guideFor(summary)
-  const changed = summary.timeSavingTasks.length + summary.skippedTasks.length > 0
+  const changed = Object.keys(plan).length > 0
   return (
     <div className="planner">
       <header className="planner-head">
@@ -39,18 +57,51 @@ export function Planner({ config, summary, onChange, onReset, onRun }: Props) {
         <Guide expression={expression}>{line}</Guide>
       </header>
 
-      <div className="board">
+      <div className="board" ref={board}>
         {summary.days.map((day) => (
-          <Day key={day.date} day={day} config={config} onChange={onChange} />
+          <Day
+            key={day.date}
+            day={day}
+            config={config}
+            onChange={(id, mode) => {
+              if (mode === 'skip' && day.tasks.some((t) => t.task.id === id && t.task.added)) focusNext.current = `[data-add="${day.date}"]`
+              onChange(id, mode)
+            }}
+            onAdd={() => setAddingTo(day.date)}
+          />
         ))}
       </div>
+
+      {addingDay && (
+        <AddTaskDialog
+          day={addingDay}
+          plan={plan}
+          templates={config.extraTasks}
+          onAdd={(id) => {
+            focusNext.current = `[data-task="${id}@${addingDay.date}"]`
+            onAdd(id, addingDay.date)
+            setAddingTo(null)
+          }}
+          onClose={() => {
+            focusNext.current = `[data-add="${addingDay.date}"]`
+            setAddingTo(null)
+          }}
+        />
+      )}
 
       <PlanTotals config={config} summary={summary} onRun={onRun} />
     </div>
   )
 }
 
-function Day({ day, config, onChange }: { day: DayPlan; config: GameConfig; onChange: Props['onChange'] }) {
+interface DayProps {
+  day: DayPlan
+  config: GameConfig
+  onChange: Props['onChange']
+  onAdd: () => void
+}
+
+function Day({ day, config, onChange, onAdd }: DayProps) {
   const routineMinutes = config.life.routines.reduce((sum, r) => sum + r.minutes, 0)
   const total = routineMinutes + Math.max(availableMinutes(config), day.taskMinutes)
   const width = (minutes: number) => ({ width: `${(minutes / total) * 100}%` })
@@ -83,6 +134,9 @@ function Day({ day, config, onChange }: { day: DayPlan; config: GameConfig; onCh
           <TaskCard key={planned.task.id} planned={planned} onChange={(mode) => onChange(planned.task.id, mode)} />
         ))}
       </ul>
+      <button type="button" className="add-task" data-add={day.date} aria-label={`${formatDate(day.date)}に予定を追加`} onClick={onAdd}>
+        ＋
+      </button>
       <p className="day-routine">ほかに食事や身支度で{formatMinutes(routineMinutes)}</p>
     </section>
   )

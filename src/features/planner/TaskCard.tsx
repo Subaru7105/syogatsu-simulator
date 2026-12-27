@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { AXIS_LABELS, formatClock, formatDelta, formatMinutes, formatYen } from '../../domain/format'
-import type { ActionCost, ActivityAxis, PlannedTask, TaskMode } from '../../domain/types'
+import type { ActionCost, Axis, PlannedTask, TaskMode } from '../../domain/types'
 
 const describe = (o: ActionCost) => `${formatMinutes(o.minutes)}・${formatYen(o.costYen)}・体力${formatDelta(o.stamina)}`
 
@@ -25,7 +25,7 @@ export function TaskCard({ planned, onChange }: { planned: PlannedTask; onChange
   }
 
   return (
-    <li ref={card} className={`task is-${mode}`}>
+    <li ref={card} className={`task is-${mode}`} data-task={task.id} tabIndex={-1}>
       <h3>{task.title}</h3>
       {mode === 'self' && <p className="task-note">{task.description}</p>}
       {mode === 'timeSaving' && <p className="task-state">{task.timeSaving?.label}</p>}
@@ -41,7 +41,7 @@ export function TaskCard({ planned, onChange }: { planned: PlannedTask; onChange
         <p className="task-cost num">
           {describe(used)}
           {task.from !== undefined && `・${formatClock(task.from)}から`}
-          {(Object.keys(task.categoryEffects) as ActivityAxis[]).map((axis) => (
+          {(Object.keys(task.categoryEffects) as Axis[]).map((axis) => (
             <span key={axis} className="task-effect">
               {AXIS_LABELS[axis]} +{task.categoryEffects[axis]}分
             </span>
@@ -63,7 +63,12 @@ export function TaskCard({ planned, onChange }: { planned: PlannedTask; onChange
             </small>
           </button>
         )}
-        {mode !== 'skip' && (
+        {task.added && (
+          <button type="button" className="skip" aria-label={`${task.title}を予定から外す`} onClick={() => onChange('skip')}>
+            外す
+          </button>
+        )}
+        {!task.added && mode !== 'skip' && (
           <button type="button" className="skip" aria-label={`${task.title}を今回はやめる`} onClick={() => change('skip')}>
             今回はやめる
           </button>

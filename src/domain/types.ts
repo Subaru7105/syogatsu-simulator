@@ -1,7 +1,5 @@
 export const AXES = ['rest', 'hobby', 'achievement', 'relationship', 'health'] as const
 export type Axis = (typeof AXES)[number]
-/** 休息以外の軸は、予定の実行でも貯まる */
-export type ActivityAxis = Exclude<Axis, 'rest'>
 export type AxisMinutes = Record<Axis, number>
 
 export interface Gauges {
@@ -37,8 +35,22 @@ export interface TaskDefinition {
   timeSaving?: TimeSavingOption
   /** やめたときに残ること。点数には影響しない */
   skip?: { note: string }
-  categoryEffects: Partial<Record<ActivityAxis, number>>
+  categoryEffects: Partial<AxisMinutes>
   isOptional: boolean
+  /** 一覧から自分で足した予定 */
+  added?: boolean
+}
+
+/** 一覧から足せる予定。日付は、足すときに決まる */
+export interface TaskTemplate {
+  id: string
+  title: string
+  description: string
+  /** 検索用の読みや言いかえ。空白区切り */
+  keywords: string
+  self: ActionCost
+  timeSaving?: TimeSavingOption
+  categoryEffects: Partial<AxisMinutes>
 }
 
 export interface DayDefinition {
@@ -46,8 +58,11 @@ export interface DayDefinition {
   title: string
 }
 
-/** 初期状態から変えたタスクだけを持つ。空なら初期プラン */
-export type Plan = Readonly<Record<string, Exclude<TaskMode, 'self'>>>
+/**
+ * 初期プランとの違いだけを持つ。空なら初期プラン。
+ * 足した予定は「一覧のID@日付」をキーにして、選び方と一緒に持つ
+ */
+export type Plan = Readonly<Record<string, TaskMode>>
 
 export interface PlannedTask {
   task: TaskDefinition
@@ -72,7 +87,7 @@ export interface PlanSummary {
   /** マイナスなら予算超過 */
   remainingYen: number
   /** 予定だけで貯まる満足度 0..100 */
-  axisScores: Record<ActivityAxis, number>
+  axisScores: Record<Axis, number>
   timeSavingTasks: TaskDefinition[]
   skippedTasks: TaskDefinition[]
 }
@@ -159,6 +174,7 @@ export interface LifeResult {
 export interface GameConfig {
   days: DayDefinition[]
   tasks: TaskDefinition[]
+  extraTasks: TaskTemplate[]
   activities: Activity[]
   budgetYen: number
   targetMinutes: AxisMinutes
