@@ -1,0 +1,198 @@
+import { useState } from 'react'
+import kotatsu from '../../character/assets/kotatsu.png'
+import moon from '../../character/assets/moon.png'
+import sun from '../../character/assets/sun-small.png'
+import { Body, type BodyExpression } from '../../character/Character'
+import { AXIS_LABELS, formatClock, formatDate, formatDelta, formatMinutes, formatYen, KIND_LABELS } from '../../domain/format'
+import { choicesFor, isGloomy, isLastDay, isTired, remainingTasks } from '../../domain/life'
+import { AXES, type Choice, type GameConfig, type LifeState, type Plan } from '../../domain/types'
+import { useTickingClock } from './useTickingClock'
+import './life.css'
+
+interface Props {
+  config: GameConfig
+  plan: Plan
+  state: LifeState
+  onChoose: (choiceId: string) => void
+  onAuto: () => void
+  onNext: () => void
+}
+
+export function Life(props: Props) {
+  // 日ごとに作り直して、前の日の時計や演出を持ち越さない
+  return props.state.phase === 'asleep' ? <Night {...props} /> : <Day key={props.state.dayIndex} {...props} />
+}
+
+function Day({ config, plan, state, onChoose, onAuto }: Props) {
+  const { clock, ticking } = useTickingClock(state.clock)
+  const [lastKind, setLastKind] = useState<Choice['kind'] | null>(null)
+  const day = config.days[state.dayIndex]!
+  const tired = isTired(config, state)
+  const gloomy = isGloomy(config, state)
+  const left = remainingTasks(config, plan, state)
+  const budget = config.budgetYen - state.spentYen
+
+  const expression: BodyExpression =
+    tired || gloomy ? 'tired' : lastKind === 'unplanned' ? 'surprised' : lastKind === null || lastKind === 'plan' ? 'neutral' : 'smile'
+
+  return (
+    <div className="life">
+      <header className="life-status">
+        <h1 tabIndex={-1}>
+          <span>{state.dayIndex + 1}日目</span> {formatDate(day.date)}
+        </h1>
+        <p className="life-clock num" role="timer" aria-label={`いまは${formatClock(state.clock)}`}>
+          {formatClock(clock)}
+        </p>
+        <GaugeBar label="体力" value={state.stamina} low={tired} />
+        <GaugeBar label="精神力" value={state.spirit} low={gloomy} />
+        <p className={`life-money num${budget < 0 ? ' is-over' : ''}`}>
+          {budget < 0 ? '予算オーバー' : '残り'} <b>{formatYen(Math.abs(budget))}</b>
+        </p>
+      </header>
+
+      <Scene config={config} clock={clock} expression={expression} />
+
+      <div className="life-message" aria-live="polite">
+        <p>{state.message}</p>
+        {tired && <p className="life-warning">へとへと：行動に時間がかかる</p>}
+        {gloomy && <p className="life-warning">気が重い：体力を余分に使う</p>}
+      </div>
+
+      <ul className="choices" aria-label="何をする？">
+        {choicesFor(config, plan, state).map((c, i) => (
+          <li key={i}>
+            <ChoiceButton
+              choice={c}
+              start={state.clock}
+              disabled={ticking || c.blocked !== null}
+              onClick={() => {
+                setLastKind(c.kind)
+                onChoose(c.id)
+              }}
+            />
+          </li>
+        ))}
+      </ul>
+
+      <footer className="life-footer">
+        <p>{left.length > 0 ? `今日の予定 あと${left.length}つ：${left.map((t) => t.title).join('、')}` : '今日の予定は、もうありません'}</p>
+        <button type="button" className="text-button" onClick={onAuto}>
+          今日はおまかせで進める
+        </button>
+      </footer>
+    </div>
+  )
+}
+
+function GaugeBar({ label, value, low }: { label: string; value: number; low: boolean }) {
+  return (
+    <div className={`gauge${low ? ' is-low' : ''}`}>
+      <span>{label}</span>
+      <span className="meter" aria-hidden="true">
+        <span style={{ width: `${value}%` }} />
+      </span>
+      <b className="num">{value}</b>
+    </div>
+  )
+}
+
+/** 空の色と、太陽・月の位置で時間を見せる */
+function Scene({ config, clock, expression }: { config: GameConfig; clock: number; expression: BodyExpression }) {
+  const hour = clock / 60
+  const sky = hour < 10 ? 'morning' : hour < 16 ? 'day' : hour < 18 ? 'evening' : 'night'
+  const [from, to] = sky === 'night' ? [18 * 60, config.life.fallAsleepAt] : [config.life.wakeAt, 18 * 60]
+  const progress = Math.min(1, Math.max(0, (clock - from) / (to - from)))
+  const rise = Math.sin(progress * Math.PI)
+  return (
+    <div className={`scene is-${sky}`} aria-hidden="true">
+      <img className="scene-orb" src={sky === 'night' ? moon : sun} alt="" style={{ left: `${6 + progress * 78}%`, top: `${46 - rise * 38}%` }} />
+      <Body expression={expression} />
+      <img className="scene-kotatsu" src={kotatsu} width={24} height={10} alt="" />
+    </div>
+  )
+}
+
+function ChoiceButton({ choice, start, disabled, onClick }: { choice: Choice; start: number; disabled: boolean; onClick: () => void }) {
+  const { kind, title, minutes, costYen, stamina, spirit, effects, blocked } = choice
+  const gains = AXES.filter((axis) => effects[axis])
+  return (
+    <button
+      type="button"
+      className={`choice is-${kind}`}
+      // disabledにするとフォーカスが外れるため、見た目と動きだけを止める
+      aria-disabled={disabled}
+      onClick={() => !disabled && onClick()}
+    >
+      <span className="choice-kind">{KIND_LABELS[kind]}</span>
+      <span className="choice-title">{title}</span>
+      {kind === 'sleep' ? (
+        <span className="choice-meta">体力と精神力を回復して、朝へ</span>
+      ) : (
+        <>
+          <span className="choice-time num">
+            {formatMinutes(minutes)} <small>→ {formatClock(start + minutes)}</small>
+          </span>
+          <span className="choice-meta num">
+            <span>体力{formatDelta(stamina)}</span>
+            <span>精神力{formatDelta(spirit)}</span>
+            {costYen !== 0 && <span>{costYen > 0 ? formatYen(costYen) : `${formatYen(-costYen)}もらう`}</span>}
+            {gains.map((axis) => (
+              <b key={axis}>{AXIS_LABELS[axis]}↑</b>
+            ))}
+          </span>
+        </>
+      )}
+      {blocked && <span className="choice-blocked">{blocked}</span>}
+    </button>
+  )
+}
+
+function Night({ config, state, onNext }: Props) {
+  const day = config.days[state.dayIndex]!
+  const night = state.records.at(-1)!
+  const last = isLastDay(config, state)
+  const today = state.log.filter((l) => l.date === day.date)
+  return (
+    <div className="night">
+      <Body expression="sleep" />
+      <h1 tabIndex={-1}>{state.dayIndex + 1}日目、おしまい</h1>
+      <p>{state.message}</p>
+      <ol className="night-log num">
+        {today.map((l) => (
+          <li key={l.start} className={`is-${l.kind}`}>
+            <span>{formatClock(l.start)}</span> {l.title}
+          </li>
+        ))}
+        <li className="is-sleep">
+          <span>{formatClock(night.sleptAt)}</span> 就寝
+        </li>
+      </ol>
+      {night.undone.length > 0 && <p>できなかった予定：{night.undone.map((t) => t.title).join('、')}</p>}
+      {!last && (
+        <dl className="night-recover num">
+          <div>
+            <dt>体力</dt>
+            <dd>
+              {night.before.stamina} → {night.after.stamina}
+            </dd>
+          </div>
+          <div>
+            <dt>精神力</dt>
+            <dd>
+              {night.before.spirit} → {night.after.spirit}
+            </dd>
+          </div>
+          <div>
+            <dt>起きる時刻</dt>
+            <dd>{formatClock(night.wakeAt)}</dd>
+          </div>
+        </dl>
+      )}
+      {!last && night.sleptAt > config.life.bedtime && <p className="night-late">夜更かしで、回復が減って朝が遅くなった</p>}
+      <button type="button" className="primary" onClick={onNext}>
+        {last ? '5日間の結果を見る' : `${state.dayIndex + 2}日目の朝へ`}
+      </button>
+    </div>
+  )
+}

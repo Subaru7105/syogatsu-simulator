@@ -1,0 +1,156 @@
+.landing {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.landing-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 20px 0;
+  font-size: 0.875rem;
+  position: relative;
+  z-index: 1;
+}
+.landing-title span {
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+.landing-art {
+  --dot: 9px;
+  position: relative;
+  height: min(40svh, 320px);
+  flex: none;
+  overflow: hidden;
+  border-bottom: 3px solid var(--ink);
+}
+.landing-sun {
+  position: absolute;
+  /* 絵の1ドットを、画面の --dot ピクセルで描く */
+  left: 50%;
+  bottom: calc(var(--dot) * -2);
+  width: calc(var(--dot) * 32);
+  height: calc(var(--dot) * 32);
+  margin-left: calc(var(--dot) * -16);
+  image-rendering: pixelated;
+}
+.landing .body-character {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  margin-left: calc(var(--dot) * -10);
+}
+.landing-copy {
+  padding: 18px 20px 24px;
+  display: flex;
+  flex-direction: column;
+}
+.landing h1 {
+  font: 400 clamp(2.25rem, 11.5vw, 3.5rem) / 1.15 var(--display);
+}
+.landing h1 span {
+  display: block;
+  white-space: nowrap;
+}
+.landing h1 b {
+  font-weight: 400;
+  font-size: 1.5em;
+  line-height: 0.8;
+  color: var(--wine);
+  margin: 0 0.04em;
+}
+.landing-date {
+  font: 400 1.25rem / 1.4 var(--display);
+  margin-top: 6px;
+}
+.landing-lead {
+  margin: 6px 0 16px;
+  font-weight: 700;
+}
+.landing-lead span {
+  display: inline-block;
+}
+.landing-note {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.landing-road {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-top: 3px solid var(--ink);
+}
+.landing-road li {
+  padding: 10px 4px 12px;
+  text-align: center;
+  border-left: 3px solid var(--ink);
+  background: #fff;
+}
+.landing-road li:first-child {
+  border-left: 0;
+}
+.landing-road li:nth-child(3) {
+  background: var(--gold);
+}
+.landing-road li:nth-child(even) {
+  background: var(--blue-gray);
+}
+.landing-road b {
+  display: block;
+  font: 400 1.125rem / 1.3 var(--display);
+}
+.landing-road span {
+  display: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+@media (max-height: 830px) {
+  .landing-art {
+    --dot: 8px;
+    height: 36svh;
+  }
+}
+@media (max-height: 740px) {
+  .landing-art {
+    --dot: 6px;
+    height: 200px;
+  }
+  .landing-copy {
+    padding-top: 12px;
+  }
+}
+/* 横向きは、左に言葉、右に絵 */
+@media (max-height: 480px) and (min-width: 600px) {
+  main:has(.landing) {
+    max-width: 900px;
+  }
+  .landing {
+    display: grid;
+    grid-template: auto 1fr / 1.1fr 1fr;
+  }
+  .landing-title {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .landing-art {
+    --dot: 9px;
+    grid-area: 2 / 2;
+    height: auto;
+    border: 0;
+  }
+  .landing-copy {
+    grid-area: 2 / 1;
+    padding-top: 0;
+    align-self: center;
+  }
+  .landing h1 {
+    font-size: 2.25rem;
+  }
+  .landing-road {
+    display: none;
+  }
+}

@@ -1,0 +1,121 @@
+.result {
+  padding: 0 16px 32px;
+  display: grid;
+  gap: 32px;
+}
+.result h2 {
+  font: 400 1.25rem / 1.4 var(--display);
+  border-top: 4px solid var(--ink);
+  padding: 8px 0 10px;
+}
+.result h3 {
+  font-size: 0.9375rem;
+  margin: 16px 0 6px;
+}
+.result h2 + h3 {
+  margin-top: 0;
+}
+.result-score {
+  margin: 0 -16px;
+  padding: 24px 16px;
+  background: var(--gold);
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+.result-score h1 {
+  font-size: 1.125rem;
+  text-align: center;
+}
+.result-total {
+  display: block;
+  font: 400 1.5rem / 1 var(--display);
+}
+.result-total b {
+  font-weight: 400;
+  font-size: min(8.5rem, 34vw);
+  line-height: 1.1;
+}
+.result-axes {
+  display: grid;
+  gap: 12px;
+}
+.result-axes li {
+  display: grid;
+  grid-template-columns: 5em 1fr 3.2em;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+.result-axes .meter {
+  height: 18px;
+}
+.result-axes .meter > span {
+  background: var(--wine);
+}
+.result-axes b {
+  text-align: right;
+  font: 400 1.25rem / 1 var(--display);
+}
+.result-review {
+  display: grid;
+  gap: 8px;
+}
+.result-resources {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.result-resources dt {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.result-resources dd {
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+.result-resources .is-over * {
+  color: var(--wine);
+  font-weight: 700;
+}
+.result-days {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+.result-days li {
+  display: grid;
+  grid-template-columns: 3.2em 1fr auto;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+.result-choices {
+  display: grid;
+  gap: 8px;
+}
+.result-choices span {
+  display: block;
+  font-size: 0.875rem;
+}
+.result-choices .carryover {
+  background: var(--blue-gray);
+  padding: 4px 10px;
+  margin-top: 2px;
+}
+.result-actions {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+}
+.result-actions .primary {
+  width: 100%;
+  max-width: 420px;
+}
+.result-note {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  text-align: center;
+}

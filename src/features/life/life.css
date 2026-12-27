@@ -1,0 +1,293 @@
+.life {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.life-status {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 16px;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--ivory);
+  border-bottom: 3px solid var(--ink);
+}
+.life-status h1 {
+  font: 400 1.125rem / 1.2 var(--display);
+}
+.life-status h1 span {
+  font: 700 0.8125rem / 1 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+}
+.life-clock {
+  font: 400 2rem / 1.1 var(--display);
+  text-align: right;
+}
+.gauge {
+  display: grid;
+  grid-template-columns: auto 1fr 1.8em;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.gauge b {
+  text-align: right;
+  font-size: 0.875rem;
+}
+.gauge .meter {
+  height: 12px;
+  border: 2px solid var(--ink);
+  background: #fff;
+}
+.gauge .meter > span {
+  background: var(--blue-gray);
+}
+.gauge.is-low .meter > span {
+  background: var(--wine);
+}
+.gauge.is-low b {
+  color: var(--wine);
+}
+.life-money {
+  grid-column: 1 / -1;
+  text-align: right;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+.life-money b {
+  font-size: 0.875rem;
+}
+.life-money.is-over {
+  color: var(--wine);
+  font-weight: 700;
+}
+
+.scene {
+  --dot: 4px;
+  position: relative;
+  flex: 1 0 136px;
+  max-height: 240px;
+  overflow: hidden;
+  background: #cfe3ee;
+  border-bottom: 12px solid #b98552;
+  transition: background 0.6s;
+}
+.scene.is-morning {
+  background: #f6dcc0;
+}
+.scene.is-evening {
+  background: #e79a72;
+}
+.scene.is-night {
+  background: #2f3252;
+}
+.scene img {
+  position: absolute;
+  image-rendering: pixelated;
+}
+.scene-orb {
+  width: 40px;
+  height: 40px;
+}
+.scene .body-character {
+  bottom: 0;
+  left: calc(50% - 90px);
+}
+.scene-kotatsu {
+  width: calc(var(--dot) * 24);
+  height: calc(var(--dot) * 10);
+  bottom: 0;
+  left: 50%;
+}
+
+.life-message {
+  padding: 8px 16px 0;
+  font-weight: 700;
+  min-height: 34px;
+}
+.life-warning {
+  color: var(--wine);
+  font-size: 0.8125rem;
+}
+.choices {
+  display: grid;
+  gap: 8px;
+  padding: 8px 16px;
+}
+.choice {
+  width: 100%;
+  min-height: 60px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 2px 8px;
+  align-items: center;
+  text-align: left;
+  padding: 7px 10px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  line-height: 1.35;
+}
+.choice:hover {
+  background: #fdf9f3;
+}
+.choice:active:not([aria-disabled='true']) {
+  transform: translateY(2px);
+}
+.choice[aria-disabled='true'] {
+  cursor: default;
+}
+.choice:has(.choice-blocked) {
+  border-style: dashed;
+  background: var(--ivory);
+}
+.choice-kind {
+  padding: 1px 6px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  background: var(--blue-gray);
+}
+.is-plan .choice-kind {
+  background: var(--ink);
+  color: #fff;
+}
+.is-unplanned .choice-kind {
+  background: var(--gold);
+}
+.is-late .choice-kind,
+.is-sleep .choice-kind {
+  background: #474a72;
+  color: #fff;
+}
+.choice-title {
+  font-weight: 700;
+}
+.choice-time {
+  font-size: 0.8125rem;
+  text-align: right;
+  white-space: nowrap;
+}
+.choice-time small {
+  color: var(--muted);
+}
+.choice-meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  font-size: 0.75rem;
+}
+.choice-meta b {
+  color: var(--wine);
+}
+.choice-blocked {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--wine);
+}
+.life-footer {
+  margin-top: auto;
+  padding: 0 16px calc(8px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.night {
+  --dot: 4px;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 20px 28px;
+  background: #2f3252;
+  color: #fff;
+  text-align: center;
+}
+.night :focus-visible {
+  outline-color: #fff;
+}
+.night h1 {
+  font: 400 1.5rem / 1.3 var(--display);
+}
+.night-log {
+  width: 100%;
+  max-width: 300px;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.night-log span {
+  display: inline-block;
+  width: 3.4em;
+  text-align: right;
+  margin-right: 8px;
+}
+.night-log .is-routine {
+  color: #b9bbd6;
+}
+.night-log .is-unplanned {
+  color: #f0d196;
+}
+.night-recover {
+  display: flex;
+  gap: 24px;
+}
+.night-recover dt {
+  font-size: 0.75rem;
+}
+.night-recover dd {
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+.night-late {
+  color: #f0d196;
+  font-size: 0.875rem;
+}
+.night .primary {
+  width: 100%;
+  max-width: 360px;
+}
+
+/* 横向きは、左に場面、右に選択肢 */
+@media (max-height: 480px) and (min-width: 600px) {
+  main:has(.life) {
+    max-width: 900px;
+  }
+  .life {
+    display: grid;
+    grid-template: auto 1fr auto / 2fr 3fr;
+  }
+  .life-status {
+    grid-column: 1 / -1;
+    grid-template-columns: auto 1fr 1fr auto auto;
+  }
+  .life-status h1 {
+    order: -2;
+  }
+  .life-clock {
+    order: 2;
+    font-size: 1.5rem;
+  }
+  .life-money {
+    grid-column: auto;
+  }
+  .scene {
+    max-height: none;
+    grid-area: 2 / 1;
+  }
+  .life-message {
+    grid-area: 3 / 1;
+    padding-bottom: 8px;
+  }
+  .choices {
+    grid-area: 2 / 2;
+    align-content: start;
+  }
+  .life-footer {
+    grid-area: 3 / 2;
+  }
+}

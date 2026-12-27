@@ -1,0 +1,250 @@
+import { describe, expect, it } from 'vitest'
+import { GAME_CONFIG as C } from '../src/config/gameConfig'
+import { explainResult, nextTimeSavingIdea } from '../src/domain/feedback'
+import { formatClock, formatDate, formatDelta, formatMinutes, formatYen } from '../src/domain/format'
+import { autoDay, choicesFor, choose, isLastDay, remainingTasks, resultOf, startLife, wakeUp } from '../src/domain/life'
+import { INITIAL_PLAN, modeOf, parsePlan, setTaskMode } from '../src/domain/plan'
+import { availableMinutes, summarizePlan } from '../src/domain/planSummary'
+import type { GameConfig, LifeState, Plan } from '../src/domain/types'
+
+const buyable = C.tasks.filter((t) => t.timeSaving)
+const buyAll: Plan = Object.fromEntries(buyable.map((t) => [t.id, 'timeSaving']))
+const skipAll: Plan = Object.fromEntries(C.tasks.map((t) => [t.id, 'skip']))
+const at = (over: Partial<LifeState> = {}): LifeState => ({ ...startLife(C, 1), ...over })
+const find = (s: LifeState, kind: string, plan: Plan = {}) => choicesFor(C, plan, s).find((c) => c.kind === kind)
+const wholeLife = (plan: Plan, seed: number, config = C) => {
+  let s = autoDay(config, plan, startLife(config, seed))
+  while (!isLastDay(config, s)) s = autoDay(config, plan, wakeUp(config, s))
+  return s
+}
+
+describe('設定データ', () => {
+  it('日付とIDに矛盾がない', () => {
+    const dates = C.days.map((d) => d.date)
+    expect(dates).toEqual(['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'])
+    for (const t of C.tasks) expect(dates).toContain(t.day)
+    for (const a of C.activities) for (const d of a.days ?? []) expect(dates).toContain(d)
+    const ids = [...C.tasks, ...C.activities].map((x) => x.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+  it('時間を買う選択は、短く、高く、楽になる', () => {
+    expect(buyable).toHaveLength(4)
+    for (const { self, timeSaving } of buyable) {
+      expect(timeSaving!.minutes).toBeLessThan(self.minutes)
+      expect(timeSaving!.costYen).toBeGreaterThan(self.costYen)
+      expect(timeSaving!.stamina).toBeGreaterThan(self.stamina)
+    }
+  })
+  it('休む行動は、体力も精神力も減らさない', () => {
+    for (const a of C.activities.filter((x) => x.kind === 'rest')) {
+      expect(a.stamina).toBeGreaterThanOrEqual(0)
+      expect(a.spirit).toBeGreaterThanOrEqual(0)
+    }
+  })
+})
+
+describe('プラン', () => {
+  it('変更でき、元に戻すと初期プランと同じになる', () => {
+    for (const t of C.tasks) expect(modeOf(INITIAL_PLAN, t)).toBe('self')
+    const bought = setTaskMode(C, INITIAL_PLAN, 'cleaning', 'timeSaving')
+    expect(setTaskMode(C, bought, 'cleaning', 'skip')).toEqual({ cleaning: 'skip' })
+    expect(setTaskMode(C, bought, 'cleaning', 'self')).toEqual({})
+    expect(setTaskMode(C, INITIAL_PLAN, 'exercise', 'timeSaving')).toBe(INITIAL_PLAN)
+  })
+  it('壊れた保存データからは、使える選択だけを読む', () => {
+    for (const bad of [null, undefined, 'x', 3, []]) expect(parsePlan(C, bad)).toEqual({})
+    expect(parsePlan(C, { cleaning: 'skip', exercise: 'timeSaving', unknown: 'skip', toString: 'skip' })).toEqual({ cleaning: 'skip' })
+  })
+  it('見積もり: 時間、お金、体力', () => {
+    expect(availableMinutes(C)).toBe(720)
+    const s = summarizePlan(C, {})
+    expect(s.days.map((d) => d.freeMinutes)).toEqual([240, 300, 420, 390, 540])
+    expect(s.days[0]!.staminaUse).toBe(65)
+    expect([s.costYen, s.remainingYen]).toEqual([14_000, 4_000])
+    expect(summarizePlan(C, buyAll).remainingYen).toBe(-3_000)
+    expect(summarizePlan(C, skipAll)).toMatchObject({ costYen: 0, freeMinutes: 3600 })
+  })
+  it('1日に収まらない予定は、超えた分を出す', () => {
+    const long: GameConfig = { ...C, tasks: [{ ...C.tasks[0]!, self: { minutes: 721, costYen: 0, stamina: 0, spirit: 0 } }] }
+    expect(summarizePlan(long, {}).days[0]).toMatchObject({ freeMinutes: 0, overrunMinutes: 1 })
+  })
+})
+
+describe('1日の進み方', () => {
+  it('8時に起き、朝の支度をして9時に始まる', () => {
+    expect(at()).toMatchObject({ clock: 540, dayIndex: 0, stamina: 100, spirit: 70, phase: 'awake' })
+  })
+  it('昼間は、予定通り・好きなこと・予定外がそろう', () => {
+    expect(choicesFor(C, {}, at()).map((c) => c.kind)).toEqual(['plan', 'rest', 'favorite', 'unplanned'])
+  })
+  it('選ぶと、表示された分だけ時計・ゲージ・お金が動く', () => {
+    const before = at()
+    const c = find(before, 'plan')!
+    expect(c).toMatchObject({ id: 'cleaning', minutes: 240, stamina: -35, spirit: -20 })
+    const after = choose(C, {}, before, 'cleaning')
+    // 13時になったので、お昼ごはんの1時間と体力+10が自動で入る
+    expect(after).toMatchObject({ clock: 540 + 240 + 60, stamina: 75, spirit: 50, spentYen: 0 })
+    expect(after.log.map((l) => l.title)).toEqual(['朝ごはんと身支度', '大掃除', 'お昼ごはん'])
+    expect(before.clock).toBe(540)
+  })
+  it('食事は、時刻ちょうどで入り、1日に1度だけ', () => {
+    const plan: Plan = { cleaning: 'skip' }
+    const s = choose(C, plan, at({ clock: 720 - 150 }), 'shopping')
+    expect(s.clock).toBe(780)
+    expect(s.log.filter((l) => l.title === 'お昼ごはん')).toHaveLength(1)
+    const again = choose(C, plan, s, 'hobby-time')
+    expect(again.clock).toBe(870)
+    expect(again.log.filter((l) => l.title === 'お昼ごはん')).toHaveLength(1)
+  })
+  it('時間を買った予定は短く済み、やめた予定は出てこない', () => {
+    expect(find(at(), 'plan', { cleaning: 'timeSaving' })).toMatchObject({ minutes: 30, costYen: 3000, title: '掃除代行に頼む' })
+    expect(remainingTasks(C, { cleaning: 'skip' }, at()).map((t) => t.id)).toEqual(['shopping', 'hobby-time'])
+  })
+  it('年越しは21時から選べる', () => {
+    const eve = at({ dayIndex: 1, clock: 1259 })
+    const plan: Plan = { cooking: 'skip' }
+    expect(find(eve, 'plan', plan)).toBeUndefined()
+    expect(find({ ...eve, clock: 1260 }, 'plan', plan)?.id).toBe('countdown')
+    expect(find({ ...eve, clock: 1440 }, 'plan', plan)).toBeUndefined()
+  })
+  it('寝るは21時から、夜更かしは23時から', () => {
+    const kinds = (clock: number) => choicesFor(C, skipAll, at({ clock })).map((c) => c.kind)
+    expect(kinds(1259)).not.toContain('sleep')
+    expect(kinds(1260)).toContain('sleep')
+    expect(kinds(1379)).not.toContain('late')
+    expect(kinds(1380)).toEqual(['late', 'late', 'sleep'])
+  })
+  it('一度楽しんだ予定外は、もう出ない', () => {
+    let s = at()
+    const event = find(s, 'unplanned')!
+    s = choose(C, {}, s, event.id)
+    for (let step = 0; step < 40; step++) {
+      const log = [...s.log, ...Array.from({ length: step }, () => s.log[0]!)]
+      expect(choicesFor(C, {}, { ...s, log }).some((c) => c.id === event.id)).toBe(false)
+    }
+  })
+  it('並んでいない行動や、知らない行動は無視する', () => {
+    const s = at()
+    expect(choose(C, {}, s, 'late-ramen')).toBe(s)
+    expect(choose(C, {}, s, 'unknown')).toBe(s)
+  })
+})
+
+describe('体力と精神力', () => {
+  it('体力が30を切ると時間がかかり、30ちょうどではかからない', () => {
+    expect(find(at({ stamina: 30, log: [] }), 'favorite')!.minutes % 15).toBe(0)
+    const normal = find(at({ stamina: 30 }), 'favorite')!
+    const tired = find(at({ stamina: 29 }), 'favorite')!
+    expect(tired.id).toBe(normal.id)
+    expect(tired.minutes).toBe(Math.ceil((normal.minutes * 1.25) / 5) * 5)
+  })
+  it('精神力が30を切ると、体力を1.5倍使う', () => {
+    expect(find(at({ spirit: 30 }), 'plan')!.stamina).toBe(-35)
+    expect(find(at({ spirit: 29 }), 'plan')!.stamina).toBe(Math.round(-35 * 1.5))
+  })
+  it('休む行動は、疲れていても変わらない', () => {
+    expect(find(at({ stamina: 1, spirit: 1 }), 'rest')).toMatchObject({ minutes: find(at(), 'rest')!.minutes, blocked: null })
+  })
+  it('足りない行動は、理由を見せて選べなくする', () => {
+    const weak = at({ stamina: 0, spirit: 100 })
+    expect(find(weak, 'plan')!.blocked).toBe('体力が足りない')
+    expect(choose(C, {}, weak, find(weak, 'plan')!.id)).toBe(weak)
+    expect(find(at({ stamina: 100, spirit: 0 }), 'plan', { shopping: 'skip', 'hobby-time': 'skip' })!.blocked).toBe('精神力が足りない')
+  })
+  it('予定は、体力の足りるものを先に見せる', () => {
+    expect(find(at({ stamina: 12 }), 'plan')!.id).toBe('hobby-time')
+  })
+})
+
+describe('睡眠', () => {
+  const night = (clock: number) => choose(C, skipAll, at({ clock, stamina: 20, spirit: 20 }), 'sleep')
+  it('24時までに寝れば、しっかり回復して8時に起きる', () => {
+    for (const clock of [1260, 1440])
+      expect(night(clock).records[0]).toMatchObject({ after: { stamina: 85, spirit: 40 }, wakeAt: 480 })
+  })
+  it('夜更かしすると、回復が減り、朝が遅くなる', () => {
+    expect(night(1560).records[0]).toMatchObject({ after: { stamina: 55, spirit: 28 }, wakeAt: 540 })
+    const morning = wakeUp(C, night(1560))
+    expect(morning).toMatchObject({ dayIndex: 1, stamina: 55, spirit: 28, clock: 600, phase: 'awake' })
+  })
+  it('27時を過ぎると寝落ちする', () => {
+    const s = at({ clock: 1590 })
+    const after = choose(C, skipAll, s, find(s, 'late', skipAll)!.id)
+    expect(after.phase).toBe('asleep')
+    expect(after.records[0]!.sleptAt).toBeGreaterThanOrEqual(1620)
+  })
+  it('終わらなかった予定を記録し、翌日には持ち越さない', () => {
+    const slept = choose(C, {}, at({ clock: 1300 }), 'sleep')
+    expect(slept.records[0]!.undone.map((t) => t.id)).toEqual(['cleaning', 'shopping', 'hobby-time'])
+    expect(remainingTasks(C, {}, wakeUp(C, slept)).map((t) => t.id)).toEqual(['cooking', 'countdown'])
+  })
+  it('寝ている間は選べず、起きている間は朝を迎えられない', () => {
+    expect(choicesFor(C, {}, night(1300))).toEqual([])
+    expect(wakeUp(C, at())).toEqual(at())
+  })
+})
+
+describe('5日間を通して', () => {
+  it('どの種でも、いつも3〜4個出て、必ず1つは選べる', () => {
+    for (let seed = 0; seed < 200; seed++) {
+      let s = startLife(C, seed)
+      for (let i = 0; i < 300; i++) {
+        if (s.phase === 'asleep') {
+          if (isLastDay(C, s)) break
+          s = wakeUp(C, s)
+        }
+        const all = choicesFor(C, {}, s)
+        expect(all.length).toBeGreaterThanOrEqual(3)
+        expect(all.length).toBeLessThanOrEqual(4)
+        expect(new Set(all.map((c) => c.id)).size).toBe(all.length)
+        const open = all.filter((c) => !c.blocked)
+        expect(open.length).toBeGreaterThan(0)
+        s = choose(C, {}, s, open[(seed * 31 + i * 17) % open.length]!.id)
+        for (const g of [s.stamina, s.spirit]) expect(g >= 0 && g <= 100).toBe(true)
+      }
+      expect(s.records).toHaveLength(5)
+    }
+  })
+  it('同じ種と同じ選び方なら、同じ結果になる', () => {
+    expect(wholeLife({}, 7)).toEqual(wholeLife({}, 7))
+    expect(wholeLife({}, 7).log).not.toEqual(wholeLife({}, 8).log)
+  })
+  it('満足度は、実際に使った時間の割合。100で止まり、総合点は平均', () => {
+    const earned = { rest: 800, hobby: 9999, achievement: 0, relationship: 330, health: 0 }
+    const r = resultOf(C, at({ earned }))
+    expect(r.axisScores).toEqual({ rest: 50, hobby: 100, achievement: 0, relationship: 50, health: 0 })
+    expect(r.overallScore).toBe(40)
+  })
+  it('お金の使いすぎは、点数に影響しない', () => {
+    const s = wholeLife(buyAll, 3)
+    expect(resultOf(C, s).overallScore).toBe(resultOf(C, { ...s, spentYen: 999_999 }).overallScore)
+  })
+})
+
+describe('講評', () => {
+  const say = (plan: Plan, s: LifeState) => explainResult(summarizePlan(C, plan), resultOf(C, s)).join('\n')
+  it('買った時間、予算超過を説明する', () => {
+    expect(say({ cleaning: 'timeSaving' }, wholeLife({ cleaning: 'timeSaving' }, 1))).toContain('「大掃除」に¥3,000を足して、3時間30分を買いました。')
+    expect(say({}, { ...wholeLife({}, 1), spentYen: 20_000 })).toContain('¥2,000オーバー')
+  })
+  it('できなかった予定を、買ったことにしない', () => {
+    const plan: Plan = { cleaning: 'timeSaving' }
+    const text = say(plan, choose(C, plan, at({ clock: 1300 }), 'sleep'))
+    expect(text).not.toContain('買いました')
+    expect(text).toContain('予定のうち3個は、できませんでした')
+  })
+  it('次の案は、いちばん時間が空くもの。残りがなければ出さない', () => {
+    expect(nextTimeSavingIdea(summarizePlan(C, {}))).toMatchObject({ task: { id: 'cleaning' }, minutes: 210 })
+    expect(nextTimeSavingIdea(summarizePlan(C, buyAll))).toBeNull()
+  })
+})
+
+describe('表記', () => {
+  it('時間・時刻・増減・金額・日付', () => {
+    expect([0, 30, 60, 210].map(formatMinutes)).toEqual(['0分', '30分', '1時間', '3時間30分'])
+    expect([480, 1439, 1440, 1530].map(formatClock)).toEqual(['8:00', '23:59', '0:00', '1:30'])
+    expect([5, 0, -5].map(formatDelta)).toEqual(['+5', '±0', '−5'])
+    expect(formatYen(21000)).toBe('¥21,000')
+    expect(formatDate('2027-01-03')).toBe('1/3')
+  })
+})

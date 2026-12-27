@@ -1,0 +1,136 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+
+const start = async (page: Page) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '正月休みをシミュレーション' }).click()
+  await expect(page.getByRole('heading', { name: '5日間のプラン' })).toBeFocused()
+}
+const begin = (page: Page) => page.getByRole('button', { name: 'この予定で1日目をはじめる' }).click()
+const totals = (page: Page) => page.getByRole('region', { name: 'プランの合計' })
+const choices = (page: Page) => page.getByRole('list', { name: '何をする？' }).getByRole('button')
+const clock = (page: Page) => page.getByRole('timer')
+const autoDay = (page: Page) => page.getByRole('button', { name: '今日はおまかせで進める' }).click()
+
+const autoLife = async (page: Page) => {
+  for (let day = 1; day <= 5; day++) {
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(`${day}日目`)
+    await autoDay(page)
+    await page.getByRole('button', { name: day < 5 ? `${day + 1}日目の朝へ` : '5日間の結果を見る' }).click()
+  }
+}
+
+// 画面サイズをプロジェクトに分けると、ワーカーが毎回起動し直して遅くなる。1つのプロジェクトの中で回す
+const SCREENS = {
+  mobile: { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true },
+  tall: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+  landscape: { viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true },
+  desktop: { viewport: { width: 1280, height: 800 } },
+}
+
+for (const [screen, use] of Object.entries(SCREENS)) {
+  test.describe(screen, () => {
+    test.use(use)
+    // 選択肢の並びを毎回同じにする
+    test.beforeEach(({ page }) => page.addInitScript(() => (Math.random = () => 0.42)))
+
+    test('5日間を暮らして結果を見て、1つ変えて2周目を始め、初期プランにも戻せる', async ({ page }) => {
+      await start(page)
+      await begin(page)
+      await autoLife(page)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(/満足度\d+ \/ 100/)
+      await page.getByRole('button', { name: '1つ変えて再挑戦' }).click()
+      await page.getByRole('button', { name: /^大掃除の時間を買う/ }).click()
+      await begin(page)
+      // 2周目は、前の周の時計やゲージを引き継がない
+      await expect(clock(page)).toHaveText('9:00')
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('1日目 12/30')
+      await expect(choices(page).first()).toContainText('掃除代行に頼む')
+      await autoLife(page)
+      await expect(page.getByText('掃除代行に頼む')).toBeVisible()
+      await page.getByRole('button', { name: '初期プランに戻す' }).click()
+      await expect(totals(page)).toContainText('¥4,000')
+    })
+
+    test('選ぶと時計が進み、夜は寝るか夜更かしを選べる', async ({ page }) => {
+      await start(page)
+      await begin(page)
+      await expect(choices(page)).toHaveCount(4)
+      for (const label of ['予定通り', '好きなこと', '予定外']) await expect(choices(page).filter({ hasText: label }).first()).toBeVisible()
+      // 続けて2回押しても、1つしか進まない
+      await choices(page).first().dblclick()
+      await expect(clock(page)).toHaveText('14:00')
+      for (let i = 0; i < 12 && (await choices(page).filter({ hasText: '夜更かし' }).count()) === 0; i++) {
+        const before = await clock(page).getAttribute('aria-label')
+        await choices(page).filter({ hasText: '好きなこと' }).first().click()
+        await expect(clock(page)).not.toHaveAttribute('aria-label', before!)
+      }
+      await expect(choices(page).last()).toContainText('今日はもう寝る')
+      for (let i = 0; i < 6 && (await page.getByText('おしまい').count()) === 0; i++) {
+        await choices(page).filter({ hasText: '夜更かし' }).first().click()
+        await page.waitForTimeout(700)
+      }
+      await expect(page.getByText('そのまま寝落ちしてしまった……。')).toBeVisible()
+      await page.getByRole('button', { name: '2日目の朝へ' }).click()
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('2日目 12/31')
+      await expect(page.getByText('まだ眠い')).toBeVisible()
+    })
+
+    test('予定はワンタップで変えて戻せ、読み直しても残り、壊れた保存でも始められる', async ({ page }) => {
+      await start(page)
+      await expect(page.getByRole('button', { name: /の時間を買う/ })).toHaveCount(4)
+      await expect(page.getByRole('button', { name: /を今回はやめる$/ })).toHaveCount(12)
+      await page.getByRole('button', { name: /^大掃除の時間を買う/ }).click()
+      await expect(totals(page)).toContainText('35時間')
+      await expect(page.getByRole('button', { name: '大掃除を元に戻す' })).toBeFocused()
+      await page.keyboard.press('Enter')
+      await expect(totals(page)).toContainText('31時間30分')
+      for (let left = 4; left > 0; left--) await page.getByRole('button', { name: /の時間を買う/ }).first().click()
+      await expect(totals(page)).toContainText('予算オーバー¥3,000')
+      await start(page)
+      await expect(page.getByRole('button', { name: /を元に戻す$/ })).toHaveCount(4)
+      await page.evaluate(() => localStorage.setItem('syogatsu-simulation:plan:v1', '{broken'))
+      await start(page)
+      await expect(page.getByRole('button', { name: /を元に戻す$/ })).toHaveCount(0)
+    })
+
+    test('どの画面もはみ出さず、アクセシビリティ検査を通り、大事なボタンが最初から見える', async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const check = async (name: string) => {
+        await page.evaluate(() => document.fonts.ready)
+        await page.screenshot({ path: `test-results/shots/${screen}-${name}.png`, fullPage: name === 'result' })
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0)
+        const { violations } = await new AxeBuilder({ page }).analyze()
+        expect(violations.map((v) => `${name}: ${v.id} ${v.nodes[0]?.html}`)).toEqual([])
+      }
+      await page.goto('/')
+      await expect(page.getByRole('button', { name: '正月休みをシミュレーション' })).toBeInViewport({ ratio: 1 })
+      await check('landing')
+      await start(page)
+      await check('planner')
+      await begin(page)
+      await expect(choices(page).last()).toHaveAttribute('aria-disabled', 'false')
+      if (screen !== 'landscape') await expect(choices(page).last()).toBeInViewport({ ratio: 1 })
+      await check('life')
+      await choices(page).filter({ hasText: '予定外' }).click()
+      await expect(choices(page).last()).toHaveAttribute('aria-disabled', 'false')
+      await autoDay(page)
+      await check('night')
+      await page.getByRole('button', { name: '2日目の朝へ' }).click()
+      for (let i = 0; i < 12 && (await choices(page).filter({ hasText: '夜更かし' }).count()) === 0; i++) {
+        await choices(page).and(page.locator('[aria-disabled=false]')).first().click()
+        await page.waitForTimeout(700)
+      }
+      await check('late')
+      for (let day = 2; day <= 5; day++) {
+        await autoDay(page)
+        await page.getByRole('button', { name: day < 5 ? `${day + 1}日目の朝へ` : '5日間の結果を見る' }).click()
+      }
+      await check('result')
+      expect(errors).toEqual([])
+    })
+  })
+}

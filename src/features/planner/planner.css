@@ -1,0 +1,204 @@
+.planner-head {
+  padding: 24px 16px 20px;
+  display: grid;
+  gap: 16px;
+}
+.planner h1 {
+  font: 400 1.75rem / 1.3 var(--display);
+}
+.planner-head .text-button {
+  margin-left: -8px;
+}
+.board {
+  display: grid;
+  gap: 28px;
+  padding: 0 16px 32px;
+}
+.day {
+  border-top: 4px solid var(--ink);
+  min-width: 0;
+}
+.day h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 1rem;
+  padding: 8px 0;
+}
+.day h2 b {
+  font: 400 2.5rem / 1.1 var(--display);
+}
+.day:nth-child(3) h2 b {
+  color: var(--wine);
+}
+.day-time {
+  display: flex;
+  height: 12px;
+  border: 2px solid var(--ink);
+  background: #fff;
+}
+.day-time span {
+  transition: width 0.3s;
+}
+.day-time .is-routine {
+  background: var(--blue-gray);
+}
+.day-time .is-task {
+  background: var(--ink);
+}
+.day-time .is-free {
+  background: var(--gold);
+}
+.day-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0 12px;
+}
+.day-stats dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.day-stats dd {
+  font-weight: 700;
+  line-height: 1.3;
+}
+.day-overrun {
+  background: var(--wine);
+  color: #fff;
+  font-weight: 700;
+  padding: 6px 10px;
+  margin-bottom: 12px;
+  font-size: 0.875rem;
+}
+.day-routine {
+  padding-top: 10px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.day ul {
+  display: grid;
+  gap: 10px;
+}
+.task {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 12px;
+}
+.task h3 {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+.task.is-timeSaving {
+  background: #f7ead2;
+  border-color: var(--gold);
+}
+.task.is-skip {
+  background: none;
+  border-style: dashed;
+  border-color: var(--muted);
+}
+.task.is-skip h3 {
+  text-decoration: line-through;
+}
+.task-note,
+.task-state {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.task-state {
+  color: var(--ink);
+  font-weight: 700;
+}
+.task-cost {
+  font-size: 0.8125rem;
+}
+.task-cost s {
+  color: var(--muted);
+}
+.task-effect {
+  display: inline-block;
+  margin-left: 8px;
+  font-weight: 700;
+  color: var(--wine);
+}
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.task-actions button {
+  flex: 1 1 128px;
+  min-height: 48px;
+  padding: 4px 8px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  background: #fff;
+  border: 2px solid var(--ink);
+}
+.task-actions button:hover {
+  background: var(--ivory);
+}
+.task-actions .buy {
+  background: var(--ink);
+  color: #fff;
+}
+.task-actions .buy:hover {
+  background: #3b3e4d;
+}
+.task-actions small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.task-actions .undo {
+  flex: 0 1 auto;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.summary {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--ivory);
+  border-top: 3px solid var(--ink);
+  padding: 8px 16px calc(14px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 8px;
+}
+.summary-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.summary-main dt {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.summary-main dd {
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+}
+.summary-main .is-over dt,
+.summary-main .is-over dd {
+  color: var(--wine);
+  font-weight: 700;
+}
+.summary-axes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+.summary .primary {
+  min-height: 48px;
+  padding: 8px 20px;
+}

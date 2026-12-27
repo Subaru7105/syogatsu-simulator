@@ -1,0 +1,184 @@
+export const AXES = ['rest', 'hobby', 'achievement', 'relationship', 'health'] as const
+export type Axis = (typeof AXES)[number]
+/** 休息以外の軸は、予定の実行でも貯まる */
+export type ActivityAxis = Exclude<Axis, 'rest'>
+export type AxisMinutes = Record<Axis, number>
+
+export interface Gauges {
+  stamina: number
+  spirit: number
+}
+
+/** 行動1つの重さ。体力・精神力は、マイナスが消費、プラスが回復 */
+export interface ActionCost extends Gauges {
+  minutes: number
+  /** ゲーム内の架空の値。マイナスはもらえるお金 */
+  costYen: number
+}
+
+// ---- 最初に決めるプラン ----
+
+export type TaskMode = 'self' | 'timeSaving' | 'skip'
+
+export interface TimeSavingOption extends ActionCost {
+  label: string
+}
+
+export interface TaskDefinition {
+  id: string
+  /** 'YYYY-MM-DD' (Asia/Tokyo) */
+  day: string
+  title: string
+  description: string
+  defaultMode: 'self'
+  /** この時刻から始められる。0:00からの分 */
+  from?: number
+  self: ActionCost
+  timeSaving?: TimeSavingOption
+  /** やめたときに残ること。点数には影響しない */
+  skip?: { note: string }
+  categoryEffects: Partial<Record<ActivityAxis, number>>
+  isOptional: boolean
+}
+
+export interface DayDefinition {
+  date: string
+  title: string
+}
+
+/** 初期状態から変えたタスクだけを持つ。空なら初期プラン */
+export type Plan = Readonly<Record<string, Exclude<TaskMode, 'self'>>>
+
+export interface PlannedTask {
+  task: TaskDefinition
+  mode: TaskMode
+  /** やめたタスクは、すべて0になる */
+  used: ActionCost
+}
+
+export interface DayPlan extends DayDefinition {
+  tasks: PlannedTask[]
+  taskMinutes: number
+  freeMinutes: number
+  overrunMinutes: number
+  /** 予定で減る体力の合計(正の数) */
+  staminaUse: number
+}
+
+export interface PlanSummary {
+  days: DayPlan[]
+  freeMinutes: number
+  costYen: number
+  /** マイナスなら予算超過 */
+  remainingYen: number
+  /** 予定だけで貯まる満足度 0..100 */
+  axisScores: Record<ActivityAxis, number>
+  timeSavingTasks: TaskDefinition[]
+  skippedTasks: TaskDefinition[]
+}
+
+// ---- 1日ずつの生活 ----
+
+export type ActivityKind = 'rest' | 'favorite' | 'unplanned' | 'late'
+
+export interface Activity extends ActionCost {
+  id: string
+  kind: ActivityKind
+  title: string
+  /** 選んだあとのひとこと */
+  line: string
+  effects: Partial<AxisMinutes>
+  from?: number
+  until?: number
+  /** 省略すると、どの日にも出る */
+  days?: string[]
+}
+
+export type ChoiceKind = 'plan' | ActivityKind | 'sleep'
+
+/** 画面に並ぶ選択肢。数値は、いまの体調を反映したあとの値 */
+export interface Choice extends ActionCost {
+  id: string
+  kind: ChoiceKind
+  title: string
+  line: string
+  effects: Partial<AxisMinutes>
+  /** 選べない理由。選べるならnull */
+  blocked: string | null
+}
+
+export interface LogEntry {
+  date: string
+  start: number
+  end: number
+  kind: ChoiceKind | 'routine'
+  id: string
+  title: string
+}
+
+export interface DayRecord {
+  date: string
+  sleptAt: number
+  /** 寝る直前のゲージ */
+  before: Gauges
+  /** 翌朝のゲージと起きる時刻 */
+  after: Gauges
+  wakeAt: number
+  undone: TaskDefinition[]
+}
+
+export interface LifeState extends Gauges {
+  /** 選択肢の並びを決める種。同じ種と同じ選び方なら、同じ結果になる */
+  seed: number
+  dayIndex: number
+  /** 0:00からの分。24時を過ぎると1440を超える */
+  clock: number
+  phase: 'awake' | 'asleep'
+  spentYen: number
+  earned: AxisMinutes
+  log: LogEntry[]
+  records: DayRecord[]
+  message: string
+}
+
+export interface LifeResult {
+  axisScores: Record<Axis, number>
+  overallScore: number
+  spentYen: number
+  remainingYen: number
+  /** 種類ごとの合計時間(分) */
+  minutesByKind: Record<ChoiceKind, number>
+  records: DayRecord[]
+  doneCount: number
+  undone: TaskDefinition[]
+  unplanned: string[]
+  /** 24時を過ぎて寝た日数 */
+  lateNights: number
+}
+
+export interface GameConfig {
+  days: DayDefinition[]
+  tasks: TaskDefinition[]
+  activities: Activity[]
+  budgetYen: number
+  targetMinutes: AxisMinutes
+  life: {
+    start: Gauges
+    wakeAt: number
+    routines: (Gauges & { title: string; at: number; minutes: number })[]
+    /** ここから「寝る」を選べる */
+    sleepFrom: number
+    /** ここから先の行動は「夜更かし」になる */
+    lateFrom: number
+    /** これより遅く寝ると、回復が減る */
+    bedtime: number
+    /** ここまで起きていると、寝落ちする */
+    fallAsleepAt: number
+    sleep: Gauges
+    perLateHour: Gauges & { wakeDelayMinutes: number }
+    /** 体力が低いと、行動に時間がかかる */
+    tired: { below: number; minutesRate: number }
+    /** 精神力が低いと、体力を余分に使う */
+    gloomy: { below: number; staminaRate: number }
+  }
+}

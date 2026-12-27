@@ -1,0 +1,42 @@
+.body-character,
+.avatar {
+  image-rendering: pixelated;
+  display: block;
+}
+.body-character {
+  width: calc(var(--dot) * 20);
+  height: calc(var(--dot) * 31);
+}
+.avatar {
+  width: 66px;
+  height: 66px;
+  flex: none;
+  background: var(--blue-gray);
+  /* borderだと絵が端数で縮むので、外側の影で枠を描く */
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.guide {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.guide-line {
+  position: relative;
+  background: #fff;
+  border: 2px solid var(--ink);
+  padding: 10px 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.guide-line::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: calc(50% - 6px);
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: solid var(--ink);
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}

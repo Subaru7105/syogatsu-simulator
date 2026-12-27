@@ -1,0 +1,89 @@
+import { Guide, type Expression } from '../../character/Character'
+import { formatDate, formatMinutes } from '../../domain/format'
+import { availableMinutes } from '../../domain/planSummary'
+import type { DayPlan, GameConfig, PlanSummary, TaskMode } from '../../domain/types'
+import { PlanTotals } from './PlanTotals'
+import { TaskCard } from './TaskCard'
+import './planner.css'
+
+interface Props {
+  config: GameConfig
+  summary: PlanSummary
+  onChange: (taskId: string, mode: TaskMode) => void
+  onReset: () => void
+  onRun: () => void
+}
+
+function guideFor(summary: PlanSummary): [Expression, string] {
+  if (summary.remainingYen < 0) return ['surprised', '予算は超えてるね。でも、このまま試してもいいよ。']
+  if (summary.timeSavingTasks.length > 0) return ['smile', '空いた時間は、ぜんぶ自分のものだよ。']
+  if (summary.skippedTasks.length > 0) return ['neutral', 'うん。やらないって決めるのも、いいと思う。']
+  return ['thinking', 'これ、誰かにお願いしてもいいんじゃない？']
+}
+
+export function Planner({ config, summary, onChange, onReset, onRun }: Props) {
+  const [expression, line] = guideFor(summary)
+  const changed = summary.timeSavingTasks.length + summary.skippedTasks.length > 0
+  return (
+    <div className="planner">
+      <header className="planner-head">
+        <div>
+          <h1 tabIndex={-1}>5日間のプラン</h1>
+          <p>このままでも始められます。当日の気分で変えても大丈夫。</p>
+          {changed && (
+            <button type="button" className="text-button" onClick={onReset}>
+              初期プランに戻す
+            </button>
+          )}
+        </div>
+        <Guide expression={expression}>{line}</Guide>
+      </header>
+
+      <div className="board">
+        {summary.days.map((day) => (
+          <Day key={day.date} day={day} config={config} onChange={onChange} />
+        ))}
+      </div>
+
+      <PlanTotals config={config} summary={summary} onRun={onRun} />
+    </div>
+  )
+}
+
+function Day({ day, config, onChange }: { day: DayPlan; config: GameConfig; onChange: Props['onChange'] }) {
+  const routineMinutes = config.life.routines.reduce((sum, r) => sum + r.minutes, 0)
+  const total = routineMinutes + Math.max(availableMinutes(config), day.taskMinutes)
+  const width = (minutes: number) => ({ width: `${(minutes / total) * 100}%` })
+  return (
+    <section className="day" aria-labelledby={`day-${day.date}`}>
+      <h2 id={`day-${day.date}`}>
+        <b>{formatDate(day.date)}</b>
+        <span>{day.title}</span>
+      </h2>
+      <div className="day-time" aria-hidden="true">
+        <span className="is-routine" style={width(routineMinutes)} />
+        <span className="is-task" style={width(day.taskMinutes)} />
+        <span className="is-free" style={width(day.freeMinutes)} />
+      </div>
+      <dl className="day-stats num">
+        <div>
+          <dt>自由時間</dt>
+          <dd>{formatMinutes(day.freeMinutes)}</dd>
+        </div>
+        <div>
+          <dt>予定で使う体力</dt>
+          <dd>{day.staminaUse}</dd>
+        </div>
+      </dl>
+      {day.overrunMinutes > 0 && (
+        <p className="day-overrun">予定が{formatMinutes(day.overrunMinutes)}、1日に収まっていません</p>
+      )}
+      <ul>
+        {day.tasks.map((planned) => (
+          <TaskCard key={planned.task.id} planned={planned} onChange={(mode) => onChange(planned.task.id, mode)} />
+        ))}
+      </ul>
+      <p className="day-routine">ほかに食事や身支度で{formatMinutes(routineMinutes)}</p>
+    </section>
+  )
+}

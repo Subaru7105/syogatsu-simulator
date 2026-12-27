@@ -1,0 +1,124 @@
+:root {
+  --ink: #262833;
+  --ivory: #f6f0e8;
+  --wine: #9c3544;
+  --wine-dark: #7e2836;
+  --blue-gray: #b9c8d5;
+  --gold: #c9a66b;
+  --muted: #5b5d6b;
+  --line: #d8cfc3;
+  --display: 'Dela Gothic One', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+}
+html {
+  /* 下に固定した合計欄に、フォーカス中のボタンが隠れないようにする */
+  scroll-padding-bottom: 180px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #e4dbcf;
+  color: var(--ink);
+  font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', Meiryo, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+/* スマホ縦の1列が基準。広い画面でも、同じ幅で中央に置く */
+main {
+  max-width: 480px;
+  min-height: 100svh;
+  margin: 0 auto;
+  background: var(--ivory);
+}
+@media (min-width: 481px) {
+  main {
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+h1:focus {
+  outline: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 0;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.primary {
+  min-height: 56px;
+  padding: 12px 24px;
+  border: 0;
+  background: var(--wine);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  box-shadow: 0 5px 0 var(--ink);
+}
+.primary:hover {
+  background: var(--wine-dark);
+}
+.primary:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.text-button {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.meter {
+  display: block;
+  height: 8px;
+  background: var(--line);
+}
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,36 @@
+# Quality Checklist / Acceptance Tests
+
+Updated 2026-12-27 for the day-by-day life (PRODUCT_SPEC section 0).
+
+## 1. Start and plan
+- [x] The landing screen shows the scenario and one primary CTA without scrolling on a 360×640 phone.
+- [x] No registration or data entry; a complete plan is ready and can be started unchanged.
+- [x] `時間を買う` appears only where supported; every item can be skipped and restored in one tap, without dialogs.
+- [x] Time, money and category totals update immediately; budget overage is a warning, not a penalty.
+
+## 2. Living a day
+- [x] Every step offers 3–4 choices, at least one of which can be chosen.
+- [x] Choices are labelled 予定通り / 好きなこと / 予定外 / 夜更かし / 寝る.
+- [x] A choice advances the clock by the time shown and changes stamina, spirit and money as shown.
+- [x] Low stamina lengthens actions; low spirit raises stamina cost; unaffordable actions show the reason.
+- [x] Sleep is offered from 21:00 and staying up from 23:00; staying up reduces recovery and delays waking.
+- [x] A double tap does not trigger the next choice by accident.
+- [x] The rest of a day can be played automatically.
+
+## 3. Scoring and result
+- [x] Five axes, each 0–100; the overall score is the rounded mean.
+- [x] The same seed, plan and choices always give the same result.
+- [x] No direct penalty for spending, skipping, unfinished items or staying up.
+- [x] The result shows the axes, time by type, money, nightly gauges, choices and deterministic feedback.
+- [x] The player can retry with one change or restore the initial plan.
+
+## 4. Visual and accessibility
+- [ ] The character follows the coarse chibi style in ART_DIRECTION section 0. — 利用者の確認待ち
+- [x] All four choices are visible without scrolling at 360×640.
+- [x] Accessible names, keyboard support, contrast and reduced motion.
+- [ ] Real iPhone and Safari. — 未確認
+
+## 5. Engineering
+- [x] Domain rules are pure and separated from UI; tunable numbers are in one typed file.
+- [x] Unit tests cover plan, clock, gauges, sleep and scoring; automated players check the balance.
+- [x] Lint, type check, production build and browser tests pass.

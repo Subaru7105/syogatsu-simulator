@@ -1,0 +1,149 @@
+import { Guide } from '../../character/Character'
+import { explainResult, nextTimeSavingIdea } from '../../domain/feedback'
+import { AXIS_LABELS, formatClock, formatDate, formatMinutes, formatYen } from '../../domain/format'
+import { AXES, type LifeResult, type PlanSummary } from '../../domain/types'
+import './result.css'
+
+interface Props {
+  summary: PlanSummary
+  result: LifeResult
+  onRetry: () => void
+  onReset: () => void
+}
+
+export function Result({ summary, result, onRetry, onReset }: Props) {
+  const over = result.remainingYen < 0
+  const idea = nextTimeSavingIdea(summary)
+  return (
+    <div className="result">
+      <section className="result-score">
+        <h1 tabIndex={-1}>
+          この5日間の満足度
+          <span className="result-total num">
+            <b>{result.overallScore}</b> / 100
+          </span>
+        </h1>
+        <Guide expression="smile">いい時間の使い方ができたね。</Guide>
+      </section>
+
+      <section aria-labelledby="axes-title">
+        <h2 id="axes-title">5つの満足度</h2>
+        <ul className="result-axes">
+          {AXES.map((axis) => (
+            <li key={axis}>
+              <span>{AXIS_LABELS[axis]}</span>
+              <span className="meter" aria-hidden="true">
+                <span style={{ width: `${result.axisScores[axis]}%` }} />
+              </span>
+              <b className="num">{Math.round(result.axisScores[axis])}</b>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="review-title">
+        <h2 id="review-title">ふりかえり</h2>
+        <ul className="result-review">
+          {explainResult(summary, result).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="result-resource" aria-labelledby="resource-title">
+        <h2 id="resource-title">使った時間とお金</h2>
+        <dl className="result-resources num">
+          <div>
+            <dt>予定</dt>
+            <dd>{formatMinutes(result.minutesByKind.plan)}</dd>
+          </div>
+          <div>
+            <dt>好きなこと</dt>
+            <dd>{formatMinutes(result.minutesByKind.rest + result.minutesByKind.favorite)}</dd>
+          </div>
+          <div>
+            <dt>予定外</dt>
+            <dd>{formatMinutes(result.minutesByKind.unplanned)}</dd>
+          </div>
+          <div>
+            <dt>夜更かし</dt>
+            <dd>{formatMinutes(result.minutesByKind.late)}</dd>
+          </div>
+          <div>
+            <dt>使ったお金</dt>
+            <dd>{formatYen(result.spentYen)}</dd>
+          </div>
+          <div className={over ? 'is-over' : undefined}>
+            <dt>{over ? '予算オーバー' : '予算の残り'}</dt>
+            <dd>{formatYen(Math.abs(result.remainingYen))}</dd>
+          </div>
+        </dl>
+        <h3>寝る前のようす</h3>
+        <ol className="result-days num">
+          {result.records.map((d) => (
+            <li key={d.date}>
+              <b>{formatDate(d.date)}</b>
+              <span>{formatClock(d.sleptAt)}に就寝</span>
+              <span>
+                体力{d.before.stamina}・精神力{d.before.spirit}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="choice-title">
+        <h2 id="choice-title">あなたの選択</h2>
+        <h3>時間を買ったこと</h3>
+        {summary.timeSavingTasks.length === 0 ? (
+          <p>なし</p>
+        ) : (
+          <ul className="result-choices">
+            {summary.timeSavingTasks.map((t) => (
+              <li key={t.id}>
+                <b>{t.title}</b>
+                <span>{t.timeSaving?.label}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <h3>予定外に楽しんだこと</h3>
+        <p>{result.unplanned.length > 0 ? result.unplanned.join('、') : 'なし'}</p>
+        <h3>最初からやめたこと</h3>
+        {summary.skippedTasks.length === 0 ? (
+          <p>なし</p>
+        ) : (
+          <ul className="result-choices">
+            {summary.skippedTasks.map((t) => (
+              <li key={t.id}>
+                <b>{t.title}</b>
+                {t.skip && <span className="carryover">{t.skip.note}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {result.undone.length > 0 && (
+          <>
+            <h3>できなかった予定</h3>
+            <p>{result.undone.map((t) => t.title).join('、')}</p>
+          </>
+        )}
+      </section>
+
+      <section className="result-actions" aria-label="もう一度試す">
+        {idea && (
+          <p>
+            たとえば「{idea.task.title}」の時間を買うと、{formatMinutes(idea.minutes)}空きます。
+          </p>
+        )}
+        <button type="button" className="primary" onClick={onRetry}>
+          1つ変えて再挑戦
+        </button>
+        <button type="button" className="text-button" onClick={onReset}>
+          初期プランに戻す
+        </button>
+      </section>
+      <p className="result-note">点数と費用はゲーム内の目安です。実際の幸福度や料金を示すものではありません。</p>
+    </div>
+  )
+}
