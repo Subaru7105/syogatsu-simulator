@@ -51,6 +51,41 @@ const HALF = [
   '.....ttt..',
   '.....XXX..',
 ]
+/** 短い髪とズボン。目と口の位置は同じなので、表情は共通で使える */
+const HALF_MALE = [
+  '..........',
+  '......OOOO',
+  '....OOllll',
+  '...Ollllll',
+  '..Olllllll',
+  '..Olllllll',
+  '..Olllbblb',
+  '..Olbhhhhh',
+  '..Ohhhhdhh',
+  '..Ohhhdhhh',
+  '..Ohdhpdhh',
+  '..Ohdpssdh',
+  '..OdpEEspd',
+  '..OdsEEssp',
+  '..OOseesss',
+  '...psccsss',
+  '...pqqssss',
+  '....psssss',
+  '.....ppppp',
+  '....WWwWWW',
+  '...kkWWgWW',
+  '...DCkkkkk',
+  '..DCCCDKKK',
+  '..DCCCDKKK',
+  '..DCCGDKKK',
+  '..DDCCCDKK',
+  '...pCGCCDD',
+  '....tttttt',
+  '....tttttt',
+  '.....ttt..',
+  '.....XXX..',
+]
+const LOOKS = { '': HALF, 'male-': HALF_MALE }
 const W = 20
 
 /** [x, y, ドット列]。空白は下の絵を残す */
@@ -122,8 +157,8 @@ function png(rows) {
   return Buffer.concat([signature, chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
 }
 
-function draw(expression) {
-  const grid = HALF.map((row, y) => {
+function draw(half, expression) {
+  const grid = half.map((row, y) => {
     if (row.length !== W / 2) throw new Error(`${y}行目が${row.length}文字です`)
     return [...row, ...[...row].reverse()]
   })
@@ -148,11 +183,13 @@ function sun(n) {
 
 mkdirSync(OUT, { recursive: true })
 for (const file of readdirSync(OUT)) if (/^(hero|avatar|body)-.+\.png$/.test(file)) rmSync(join(OUT, file))
-for (const expression of Object.keys(EXPRESSIONS)) {
-  writeFileSync(join(OUT, `body-${expression}.png`), png(draw(expression)))
-}
-for (const expression of ['neutral', 'thinking', 'smile', 'surprised']) {
-  writeFileSync(join(OUT, `avatar-${expression}.png`), png(avatar(draw(expression))))
+for (const [look, half] of Object.entries(LOOKS)) {
+  for (const expression of Object.keys(EXPRESSIONS)) {
+    writeFileSync(join(OUT, `body-${look}${expression}.png`), png(draw(half, expression)))
+  }
+  for (const expression of ['neutral', 'thinking', 'smile', 'surprised']) {
+    writeFileSync(join(OUT, `avatar-${look}${expression}.png`), png(avatar(draw(half, expression))))
+  }
 }
 for (const [name, rows] of Object.entries(PROPS)) {
   writeFileSync(join(OUT, `${name}.png`), png(rows.map((row) => [...row].map((ch) => COLORS[ch] ?? null))))

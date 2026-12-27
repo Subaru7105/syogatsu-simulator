@@ -1,4 +1,4 @@
-import type { Axis, ChoiceKind } from './types'
+import type { Axis, ChoiceKind, Gender, Profile } from './types'
 
 export const AXIS_LABELS: Record<Axis, string> = {
   rest: '休息',
@@ -16,6 +16,10 @@ export function formatMinutes(minutes: number): string {
 }
 
 export const formatYen = (yen: number) => `¥${yen.toLocaleString('ja-JP')}`
+
+const GENDER_LABELS: Record<Gender, string> = { female: '女性', male: '男性' }
+
+export const formatProfile = (p: Profile) => `${p.age}歳・${GENDER_LABELS[p.gender]}・所持金${formatYen(p.moneyYen)}`
 
 /** 増減。0は「±0」 */
 export const formatDelta = (value: number) => (value === 0 ? '±0' : value > 0 ? `+${value}` : `−${-value}`)

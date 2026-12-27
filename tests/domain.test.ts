@@ -5,6 +5,7 @@ import { formatClock, formatDate, formatDelta, formatMinutes, formatYen } from '
 import { autoDay, choicesFor, choose, isLastDay, remainingTasks, resultOf, startLife, wakeUp } from '../src/domain/life'
 import { addTask, INITIAL_PLAN, modeOf, parsePlan, searchTemplates, setTaskMode, tasksOf } from '../src/domain/plan'
 import { availableMinutes, summarizePlan } from '../src/domain/planSummary'
+import { drawProfile, withProfile } from '../src/domain/profile'
 import type { GameConfig, LifeState, Plan } from '../src/domain/types'
 
 const buyable = C.tasks.filter((t) => t.timeSaving)
@@ -17,6 +18,30 @@ const wholeLife = (plan: Plan, seed: number, config = C) => {
   while (!isLastDay(config, s)) s = autoDay(config, plan, wakeUp(config, s))
   return s
 }
+
+describe('主人公', () => {
+  const people = Array.from({ length: 4000 }, (_, i) => drawProfile(C, i * 7919 + 1))
+  it('同じ種なら同じ人で、範囲の端まで出る', () => {
+    expect(drawProfile(C, 42)).toEqual(drawProfile(C, 42))
+    const ages = people.map((p) => p.age)
+    const money = people.map((p) => p.moneyYen)
+    expect([Math.min(...ages), Math.max(...ages)]).toEqual(C.profile.age)
+    expect([Math.min(...money), Math.max(...money)]).toEqual(C.profile.moneyYen)
+    expect(money.every((m) => m % C.profile.moneyStepYen === 0)).toBe(true)
+  })
+  it('性別はほぼ半々で、性別ごとの年齢と所持金に差がない', () => {
+    const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length
+    const [f, m] = (['female', 'male'] as const).map((g) => people.filter((p) => p.gender === g))
+    expect(f!.length / people.length).toBeCloseTo(0.5, 1)
+    expect(Math.abs(mean(f!.map((p) => p.age)) - mean(m!.map((p) => p.age)))).toBeLessThan(1)
+    expect(Math.abs(mean(f!.map((p) => p.moneyYen)) - mean(m!.map((p) => p.moneyYen)))).toBeLessThan(1500)
+  })
+  it('所持金は残りの額だけに効き、点数は変えない', () => {
+    const rich = withProfile(C, { age: 20, gender: 'male', moneyYen: 40_000 })
+    expect(summarizePlan(rich, {}).remainingYen).toBe(26_000)
+    expect(resultOf(rich, wholeLife({}, 1, rich)).overallScore).toBe(resultOf(C, wholeLife({}, 1)).overallScore)
+  })
+})
 
 describe('設定データ', () => {
   it('日付とIDに矛盾がない', () => {

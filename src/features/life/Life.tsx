@@ -47,7 +47,7 @@ function Day({ config, plan, state, onChoose, onAuto }: Props) {
         <GaugeBar label="体力" value={state.stamina} low={tired} />
         <GaugeBar label="精神力" value={state.spirit} low={gloomy} />
         <p className={`life-money num${budget < 0 ? ' is-over' : ''}`}>
-          {budget < 0 ? '予算オーバー' : '残り'} <b>{formatYen(Math.abs(budget))}</b>
+          {budget < 0 ? '所持金オーバー' : '残り'} <b>{formatYen(Math.abs(budget))}</b>
         </p>
       </header>
 

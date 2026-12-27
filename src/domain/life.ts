@@ -21,7 +21,7 @@ const clamp = (value: number) => Math.min(100, Math.max(0, value))
 const zeroAxes = (): AxisMinutes => ({ rest: 0, hobby: 0, achievement: 0, relationship: 0, health: 0 })
 
 /** 種と番号から、0以上n未満の整数を決める */
-function pick(seed: number, step: number, n: number): number {
+export function pick(seed: number, step: number, n: number): number {
   let h = Math.imul(seed ^ (step + 1) * 0x9e3779b1, 0x85ebca6b)
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35)
   return ((h ^ (h >>> 16)) >>> 0) % n

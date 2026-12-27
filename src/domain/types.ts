@@ -171,12 +171,29 @@ export interface LifeResult {
   lateNights: number
 }
 
+export type Gender = 'female' | 'male'
+
+/** 開始のたびにランダムで決まる、主人公の条件 */
+export interface Profile {
+  age: number
+  gender: Gender
+  moneyYen: number
+}
+
 export interface GameConfig {
   days: DayDefinition[]
   tasks: TaskDefinition[]
   extraTasks: TaskTemplate[]
   activities: Activity[]
+  /** 5日間に使えるお金。遊ぶときは、ランダムに決まった所持金で置き換える */
   budgetYen: number
+  profile: {
+    genders: Gender[]
+    /** 最小と最大。どちらも含む */
+    age: [number, number]
+    moneyYen: [number, number]
+    moneyStepYen: number
+  }
   targetMinutes: AxisMinutes
   life: {
     start: Gauges

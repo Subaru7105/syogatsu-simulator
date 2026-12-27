@@ -12,7 +12,7 @@ export function PlanTotals({ config, summary, onRun }: { config: GameConfig; sum
           <dd>{formatMinutes(summary.freeMinutes)}</dd>
         </div>
         <div className={over ? 'is-over' : undefined}>
-          <dt>{over ? '予算オーバー' : `残り / ${formatYen(config.budgetYen)}`}</dt>
+          <dt>{over ? '所持金オーバー' : `残り / 所持金${formatYen(config.budgetYen)}`}</dt>
           <dd>{formatYen(Math.abs(summary.remainingYen))}</dd>
         </div>
       </dl>

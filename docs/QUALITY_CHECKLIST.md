@@ -7,6 +7,7 @@ Updated 2026-12-27 for the day-by-day life (PRODUCT_SPEC section 0).
 - [x] No registration or data entry; a complete plan is ready and can be started unchanged.
 - [x] `時間を買う` appears only where supported; every item can be skipped and restored in one tap, without dialogs.
 - [x] Time, money and category totals update immediately; budget overage is a warning, not a penalty.
+- [x] Age, gender and money are random per start, shown on the plan and result screens, and never change the score.
 - [x] Date tabs switch the day by tap or arrow keys and stay visible; an over-full day is marked on its tab.
 - [x] Every bar says what it represents inside the bar, without clipped text at 360px.
 

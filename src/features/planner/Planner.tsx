@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Guide, type Expression } from '../../character/Character'
-import { formatDate, formatMinutes } from '../../domain/format'
-import type { DayPlan, GameConfig, Plan, PlanSummary, TaskMode } from '../../domain/types'
+import { formatDate, formatMinutes, formatProfile } from '../../domain/format'
+import type { DayPlan, GameConfig, Plan, PlanSummary, Profile, TaskMode } from '../../domain/types'
 import { AddTaskDialog } from './AddTaskDialog'
 import { DayTabs } from './DayTabs'
 import { PlanTotals } from './PlanTotals'
@@ -10,6 +10,7 @@ import './planner.css'
 
 interface Props {
   config: GameConfig
+  profile: Profile
   plan: Plan
   summary: PlanSummary
   onChange: (taskId: string, mode: TaskMode) => void
@@ -19,13 +20,13 @@ interface Props {
 }
 
 function guideFor(summary: PlanSummary): [Expression, string] {
-  if (summary.remainingYen < 0) return ['surprised', '予算は超えてるね。でも、このまま試してもいいよ。']
+  if (summary.remainingYen < 0) return ['surprised', '所持金は超えてるね。でも、このまま試してもいいよ。']
   if (summary.timeSavingTasks.length > 0) return ['smile', '空いた時間は、ぜんぶ自分のものだよ。']
   if (summary.skippedTasks.length > 0) return ['neutral', 'うん。やらないって決めるのも、いいと思う。']
   return ['thinking', 'これ、誰かにお願いしてもいいんじゃない？']
 }
 
-export function Planner({ config, plan, summary, onChange, onAdd, onReset, onRun }: Props) {
+export function Planner({ config, profile, plan, summary, onChange, onAdd, onReset, onRun }: Props) {
   const panel = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState(0)
   const [adding, setAdding] = useState(false)
@@ -56,7 +57,7 @@ export function Planner({ config, plan, summary, onChange, onAdd, onReset, onRun
       <header className="planner-head">
         <div>
           <h1 tabIndex={-1}>5日間のプラン</h1>
-          <p>このままでも始められます</p>
+          <p className="num">{formatProfile(profile)}</p>
         </div>
         {changed && (
           <button type="button" className="text-button" onClick={onReset}>

@@ -9,6 +9,7 @@ The detailed half-body style described below looked frightening in the app and w
 - Tall two-pixel-wide eyes in three color steps; no nose, and no mouth in the neutral expression
 - Keep the character's identity: long dark hair with blue highlights, blue-green eyes, charcoal coat, burgundy scarf
 - The images the user supplied are style references only. Do not copy that character (pale hair in side tails, red eyes, black-and-gold outfit) and do not ship the images
+- A male protagonist uses the same coat, scarf and eyes with short hair and trousers; expressions are shared
 - Enlarge by whole multiples only; the background sun uses the same dot size
 
 ## 1. Overall direction (original brief)

@@ -5,7 +5,10 @@ import type { GameConfig } from '../domain/types'
  * 費用はゲームのための架空の値で、実際のサービス価格ではない。
  */
 export const GAME_CONFIG: GameConfig = {
+  // バランス確認の基準額。遊ぶときの所持金は、下の profile の範囲で決まる
   budgetYen: 18_000,
+  // 初期プランは¥14,000。足りない人も、全部の時間を買える(¥21,000)人も出る幅にしている
+  profile: { genders: ['female', 'male'], age: [20, 39], moneyYen: [8_000, 40_000], moneyStepYen: 1_000 },
   // 予定・好きなこと・予定外を合わせた5日間で、全部を満たすのは難しい量にしている
   targetMinutes: { rest: 1600, hobby: 800, achievement: 480, relationship: 660, health: 420 },
 

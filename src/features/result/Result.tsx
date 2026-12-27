@@ -1,17 +1,19 @@
 import { Guide } from '../../character/Character'
 import { explainResult, nextTimeSavingIdea } from '../../domain/feedback'
-import { AXIS_LABELS, formatClock, formatDate, formatMinutes, formatYen } from '../../domain/format'
-import { AXES, type LifeResult, type PlanSummary } from '../../domain/types'
+import { AXIS_LABELS, formatClock, formatDate, formatMinutes, formatProfile, formatYen } from '../../domain/format'
+import { AXES, type LifeResult, type PlanSummary, type Profile } from '../../domain/types'
 import './result.css'
 
 interface Props {
+  profile: Profile
   summary: PlanSummary
   result: LifeResult
   onRetry: () => void
+  onNewPerson: () => void
   onReset: () => void
 }
 
-export function Result({ summary, result, onRetry, onReset }: Props) {
+export function Result({ profile, summary, result, onRetry, onNewPerson, onReset }: Props) {
   const over = result.remainingYen < 0
   const idea = nextTimeSavingIdea(summary)
   return (
@@ -23,6 +25,7 @@ export function Result({ summary, result, onRetry, onReset }: Props) {
             <b>{result.overallScore}</b> / 100
           </span>
         </h1>
+        <p className="num">{formatProfile(profile)}</p>
         <Guide expression="smile">いい時間の使い方ができたね。</Guide>
       </section>
 
@@ -74,7 +77,7 @@ export function Result({ summary, result, onRetry, onReset }: Props) {
             <dd>{formatYen(result.spentYen)}</dd>
           </div>
           <div className={over ? 'is-over' : undefined}>
-            <dt>{over ? '予算オーバー' : '予算の残り'}</dt>
+            <dt>{over ? '所持金オーバー' : '所持金の残り'}</dt>
             <dd>{formatYen(Math.abs(result.remainingYen))}</dd>
           </div>
         </dl>
@@ -138,6 +141,9 @@ export function Result({ summary, result, onRetry, onReset }: Props) {
         )}
         <button type="button" className="primary" onClick={onRetry}>
           1つ変えて再挑戦
+        </button>
+        <button type="button" className="text-button" onClick={onNewPerson}>
+          別の人で遊ぶ
         </button>
         <button type="button" className="text-button" onClick={onReset}>
           初期プランに戻す

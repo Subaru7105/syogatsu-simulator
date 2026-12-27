@@ -10,6 +10,12 @@ const begin = (page: Page) => page.getByRole('button', { name: 'この予定で1
 const openDay = (page: Page, date: string) => page.getByRole('tab', { name: date }).click()
 const DATES = ['12/30', '12/31', '1/1', '1/2', '1/3']
 const totals = (page: Page) => page.getByRole('region', { name: 'プランの合計' })
+const profile = (page: Page) => page.locator('.planner-head p')
+/** ランダムに決まった所持金から費用を引いた、合計欄の表示 */
+const moneyAfter = async (page: Page, cost: number) => {
+  const left = Number((await profile(page).textContent())!.split('¥')[1]!.replace(',', '')) - cost
+  return `${left < 0 ? 'オーバー' : ''}¥${Math.abs(left).toLocaleString('ja-JP')}`
+}
 const choices = (page: Page) => page.getByRole('list', { name: '何をする？' }).getByRole('button')
 const clock = (page: Page) => page.getByRole('timer')
 const autoDay = (page: Page) => page.getByRole('button', { name: '今日はおまかせで進める' }).click()
@@ -51,7 +57,37 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await autoLife(page)
       await expect(page.getByText('掃除代行に頼む')).toBeVisible()
       await page.getByRole('button', { name: '初期プランに戻す' }).click()
-      await expect(totals(page)).toContainText('¥4,000')
+      await expect(totals(page)).toContainText(await moneyAfter(page, 14_000))
+    })
+
+    test('年齢・性別・所持金はランダムに決まり、再挑戦では同じ人、別の人も選べる', async ({ page }) => {
+      const person = /^[23]\d歳・(女性|男性)・所持金¥[\d,]+$/
+      // 選ばれる人を固定する。0.42は女性、0.2は男性
+      const meet = (n: number) => page.evaluate((v) => void (Math.random = () => v), n)
+      await start(page)
+      await expect(profile(page)).toHaveText(person)
+      const first = (await profile(page).textContent())!
+      await begin(page)
+      const look = page.locator('.scene .body-character')
+      const firstLook = (await look.getAttribute('src'))!
+      await autoLife(page)
+      await expect(page.getByText(first)).toBeVisible()
+      await page.getByRole('button', { name: '1つ変えて再挑戦' }).click()
+      await expect(profile(page)).toHaveText(first)
+      await begin(page)
+      await autoLife(page)
+      await meet(0.2)
+      await page.getByRole('button', { name: '別の人で遊ぶ' }).click()
+      await expect(profile(page)).toHaveText(person)
+      await expect(profile(page)).not.toHaveText(first)
+      expect([first, await profile(page).textContent()].map((t) => t!.split('・')[1])).toEqual(['女性', '男性'])
+      await expect(totals(page)).toContainText(await moneyAfter(page, 14_000))
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: `test-results/shots/${screen}-male-planner.png` })
+      await begin(page)
+      await expect(look).toBeVisible()
+      expect(await look.getAttribute('src')).not.toBe(firstLook)
+      await page.screenshot({ path: `test-results/shots/${screen}-male-life.png` })
     })
 
     test('選ぶと時計が進み、夜は寝るか夜更かしを選べる', async ({ page }) => {
@@ -168,7 +204,7 @@ for (const [screen, use] of Object.entries(SCREENS)) {
         for (let left = count; left > 0; left--) await buys.first().click()
         await expect(undos).toHaveCount(count)
       }
-      await expect(totals(page)).toContainText('予算オーバー¥3,000')
+      await expect(totals(page)).toContainText(await moneyAfter(page, 21_000))
       await start(page)
       await expect(undos).toHaveCount(2)
       await page.evaluate(() => localStorage.setItem('syogatsu-simulation:plan:v1', '{broken'))
