@@ -8,12 +8,15 @@ import { summarizePlan } from './domain/planSummary'
 import { withPeriod } from './domain/period'
 import { drawProfile, withProfile } from './domain/profile'
 import type { LifeState, Plan, SavedRun } from './domain/types'
+import { LanguageContext } from './i18n/LanguageContext'
+import { translate, type Lang } from './i18n/translate'
 import { History } from './features/history/History'
 import { Landing } from './features/landing/Landing'
 import { Life } from './features/life/Life'
 import { Planner } from './features/planner/Planner'
 import { Result } from './features/result/Result'
 import { loadRuns, saveRuns } from './state/historyStorage'
+import { loadLang, saveLang } from './state/languageStorage'
 import { loadPeriod, loadPlan, loadStyle, savePeriod, savePlan, saveStyle } from './state/planStorage'
 import { loadSavedRun, storeSavedRun } from './state/savedRunStorage'
 
@@ -22,6 +25,7 @@ type Screen = 'landing' | 'planner' | 'life' | 'result' | 'history'
 const newSeed = () => Math.floor(Math.random() * 2 ** 31)
 
 export function App() {
+  const [lang, setLang] = useState(loadLang)
   const [screen, setScreen] = useState<Screen>('landing')
   const [plan, setPlan] = useState(loadPlan)
   /** 過ごし方を選ぶ前に、こまかく決めてあった予定。いつでも戻せるように取っておく */
@@ -44,6 +48,10 @@ export function App() {
   const page = `${screen}-${life?.dayIndex}-${life?.phase}`
   const shown = useRef(page)
 
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.title = translate(lang, '正月休み、どう使う？')
+  }, [lang])
   useEffect(() => savePlan(plan), [plan])
   useEffect(() => savePeriod(period), [period])
   useEffect(() => saveStyle(style), [style])
@@ -119,79 +127,92 @@ export function App() {
     return () => removeEventListener('popstate', onBack)
   })
 
+  const language = useMemo(
+    () => ({
+      lang,
+      setLang: (next: Lang) => {
+        saveLang(next)
+        setLang(next)
+      },
+    }),
+    [lang],
+  )
+
   return (
     <main ref={main}>
-      <CharacterContext value={profile.character}>
-        {screen === 'landing' && (
-          <Landing
-            days={config.days}
-            paused={paused?.life ?? null}
-            onResume={() => paused && resume(paused)}
-            onStart={planning ? () => setScreen('planner') : meetSomeone}
-            onHistory={runs.length > 0 ? () => openHistory('landing') : null}
-          />
-        )}
-        {screen === 'history' && (
-          <History
-            runs={runs}
-            backLabel={historyFrom === 'result' ? '結果へ戻る' : 'タイトルへ戻る'}
-            onBack={() => setScreen(historyFrom)}
-          />
-        )}
-        {screen === 'planner' && (
-          <Planner
-            config={config}
-            profile={profile}
-            period={period}
-            plan={plan}
-            ownPlan={isPreset(config, plan) ? ownPlan : plan}
-            style={style}
-            summary={summary}
-            drawRandom={drawRandom}
-            onProfile={setProfile}
-            onPeriod={setPeriod}
-            onStyle={setStyle}
-            onReplace={replacePlan}
-            onAdd={(id, day) => setPlan((p) => addTask(config, p, id, day))}
-            onChange={(id, mode) => setPlan((p) => setTaskMode(config, p, id, mode))}
-            onRun={begin}
-            onTitle={backToTitle}
-          />
-        )}
-        {screen === 'life' && life && (
-          <Life
-            config={config}
-            plan={plan}
-            state={life}
-            onChoose={(id) => step((s) => choose(config, plan, s, id))}
-            onAuto={() => step((s) => autoDay(config, plan, s))}
-            onAutoToEnd={() => finish(autoToEnd(config, plan, life))}
-            onPause={() => leave(true)}
-            onQuit={() => leave(false)}
-            onNext={() => (isLastDay(config, life) ? finish(life) : step((s) => wakeUp(config, s)))}
-          />
-        )}
-        {screen === 'result' && life && (
-          <Result
-            profile={profile}
-            summary={summary}
-            result={resultOf(config, life)}
-            log={life.log}
-            onRetry={() => {
-              // 「1つ変える」には、予定が1つずつ見えている必要がある
-              setStyle('detail')
-              setScreen('planner')
-            }}
-            onNewPerson={meetSomeone}
-            onHistory={() => openHistory('result')}
-            onTitle={backToTitle}
-            onReset={() => {
-              replacePlan(INITIAL_PLAN)
-              setScreen('planner')
-            }}
-          />
-        )}
-      </CharacterContext>
+      <LanguageContext value={language}>
+        <CharacterContext value={profile.character}>
+          {screen === 'landing' && (
+            <Landing
+              days={config.days}
+              paused={paused?.life ?? null}
+              onResume={() => paused && resume(paused)}
+              onStart={planning ? () => setScreen('planner') : meetSomeone}
+              onHistory={runs.length > 0 ? () => openHistory('landing') : null}
+            />
+          )}
+          {screen === 'history' && (
+            <History
+              runs={runs}
+              backLabel={historyFrom === 'result' ? '結果へ戻る' : 'タイトルへ戻る'}
+              onBack={() => setScreen(historyFrom)}
+            />
+          )}
+          {screen === 'planner' && (
+            <Planner
+              config={config}
+              profile={profile}
+              period={period}
+              plan={plan}
+              ownPlan={isPreset(config, plan) ? ownPlan : plan}
+              style={style}
+              summary={summary}
+              drawRandom={drawRandom}
+              onProfile={setProfile}
+              onPeriod={setPeriod}
+              onStyle={setStyle}
+              onReplace={replacePlan}
+              onAdd={(id, day) => setPlan((p) => addTask(config, p, id, day))}
+              onChange={(id, mode) => setPlan((p) => setTaskMode(config, p, id, mode))}
+              onRun={begin}
+              onTitle={backToTitle}
+            />
+          )}
+          {screen === 'life' && life && (
+            <Life
+              config={config}
+              plan={plan}
+              state={life}
+              onChoose={(id) => step((s) => choose(config, plan, s, id))}
+              onAuto={() => step((s) => autoDay(config, plan, s))}
+              onAutoToEnd={() => finish(autoToEnd(config, plan, life))}
+              onPause={() => leave(true)}
+              onQuit={() => leave(false)}
+              onNext={() => (isLastDay(config, life) ? finish(life) : step((s) => wakeUp(config, s)))}
+            />
+          )}
+          {screen === 'result' && life && (
+            <Result
+              profile={profile}
+              summary={summary}
+              result={resultOf(config, life)}
+              log={life.log}
+              onRetry={() => {
+                // 「1つ変える」には、予定が1つずつ見えている必要がある
+                setStyle('detail')
+                setScreen('planner')
+              }}
+              onNewPerson={meetSomeone}
+              onHistory={() => openHistory('result')}
+              onTitle={backToTitle}
+              onReset={() => {
+                replacePlan(INITIAL_PLAN)
+                setScreen('planner')
+              }}
+            />
+          )}
+        </CharacterContext>
+      </LanguageContext>
     </main>
   )
 }

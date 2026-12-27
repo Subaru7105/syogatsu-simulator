@@ -227,6 +227,10 @@
 .choice-title {
   font-weight: 700;
 }
+/* 英語は長いので小さくし、1行に収める。2行になると、選択肢の位置がずれる */
+:lang(en) .choice-title {
+  font-size: 0.875rem;
+}
 .choice-time {
   font-size: 0.8125rem;
   text-align: right;

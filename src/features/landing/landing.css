@@ -7,12 +7,19 @@
 .landing-title {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
-  padding: 14px 20px 0;
+  padding: 4px 12px 0 20px;
   font-size: 0.875rem;
   position: relative;
   z-index: 1;
+}
+.landing-title p {
+  display: grid;
+  line-height: 1.35;
+}
+.landing-title button {
+  flex: none;
 }
 .landing-title span {
   font-size: 0.6875rem;
@@ -54,6 +61,9 @@
 }
 .landing-lead span {
   display: inline-block;
+}
+:lang(en) .landing-lead span {
+  margin-right: 0.35em;
 }
 .landing-note {
   margin-top: 14px;
@@ -123,7 +133,6 @@
   }
   .landing-title {
     grid-column: 1 / -1;
-    justify-content: flex-start;
   }
   .landing-art {
     grid-area: 2 / 2;

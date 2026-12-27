@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { useT } from '../../i18n/LanguageContext'
 import { SheetDialog } from '../planner/SheetDialog'
 import './leaveButton.css'
 
 /** 途中でやめる入口。押し間違えても失わないよう、残すか終えるかをここで選ぶ */
 export function LeaveButton({ onPause, onQuit }: { onPause: () => void; onQuit: () => void }) {
+  const tr = useT()
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const closed = useRef(false)
@@ -20,23 +22,23 @@ export function LeaveButton({ onPause, onQuit }: { onPause: () => void; onQuit: 
   return (
     <>
       <button ref={button} type="button" className="text-button" onClick={() => setOpen(true)}>
-        中断・終了
+        {tr('中断・終了')}
       </button>
       {open && (
         <SheetDialog className="leave-dialog" labelledBy="leave-title" onClose={close}>
           <h2 id="leave-title" tabIndex={-1} autoFocus>
-            ここで止める？
+            {tr('ここで止める？')}
           </h2>
           <button type="button" className="primary" onClick={onPause}>
-            中断する
+            {tr('中断する')}
           </button>
-          <p>タイトル画面の「続きから」で、この続きを遊べます。</p>
+          <p>{tr('タイトル画面の「続きから」で、この続きを遊べます。')}</p>
           <button type="button" className="leave-quit" onClick={onQuit}>
-            終了する
+            {tr('終了する')}
           </button>
-          <p>続きからは遊べず、記録にも残りません。</p>
+          <p>{tr('続きからは遊べず、記録にも残りません。')}</p>
           <button type="button" className="text-button" onClick={close}>
-            遊びつづける
+            {tr('遊びつづける')}
           </button>
         </SheetDialog>
       )}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { formatDate } from '../../domain/format'
+import { useT } from '../../i18n/LanguageContext'
 import type { DayPlan } from '../../domain/types'
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 
 /** 画面の上に残る日付タブ。左右キーとHome・Endでも切り替えられる */
 export function DayTabs({ days, selected, onSelect }: Props) {
+  const tr = useT()
   const list = useRef<HTMLDivElement>(null)
 
   // 日数が多くて横に続くときも、選んだ日を見える位置に出す。縦には動かさない
@@ -34,7 +36,7 @@ export function DayTabs({ days, selected, onSelect }: Props) {
   }
 
   return (
-    <div className="day-tabs" role="tablist" aria-label="日付" ref={list} onKeyDown={onKeyDown}>
+    <div className="day-tabs" role="tablist" aria-label={tr('日付')} ref={list} onKeyDown={onKeyDown}>
       {days.map((day, index) => (
         <button
           key={day.date}
@@ -47,7 +49,7 @@ export function DayTabs({ days, selected, onSelect }: Props) {
           onClick={() => onSelect(index)}
         >
           {formatDate(day.date)}
-          {day.overrunMinutes > 0 && <small>時間超過</small>}
+          {day.overrunMinutes > 0 && <small>{tr('時間超過')}</small>}
         </button>
       ))}
     </div>

@@ -422,6 +422,102 @@ for (const [screen, use] of Object.entries(SCREENS)) {
       await page.screenshot({ path: `test-results/shots/${screen}-comment-detail.png` })
     })
 
+    test.describe('英語', () => {
+      test.use({ locale: 'en-US' })
+      test('日本語以外のブラウザでは英語になり、訳し漏れがなく、途中でも日本語に切り替えられる', async ({ page }) => {
+        test.slow()
+        await page.emulateMedia({ reducedMotion: 'reduce' })
+        const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' })
+        /** 見える文字と、読み上げだけの文字に、日本語が残っていないか */
+        const check = async (name: string) => {
+          await page.evaluate(() => document.fonts.ready)
+          await page.screenshot({ path: `test-results/shots/${screen}-en-${name}.png`, fullPage: name === 'result' })
+          const left = await page.evaluate(() => {
+            const japanese = /[\u3001-\u30fb\u30fd-\u30ff\u3400-\u9fff\uff01-\uff0a\uff0c-\uffef]/
+            const own = [...document.querySelectorAll('body *')].filter((el) => !el.closest('[lang="ja"]'))
+            const texts = own.flatMap((el) => [
+              ...[...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent!),
+              ...['aria-label', 'aria-valuetext', 'placeholder', 'alt', 'title'].map((a) => el.getAttribute(a) ?? ''),
+            ])
+            return [document.title, ...texts].filter((text) => japanese.test(text))
+          })
+          expect(left, name).toEqual([])
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), name).toBeLessThanOrEqual(0)
+          expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${name}: ${v.id} ${v.nodes[0]?.html}`)).toEqual([])
+        }
+        await page.goto('/')
+        await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+        await expect(button('Simulate your New Year break')).toBeInViewport({ ratio: 1 })
+        await check('landing')
+        await button('Simulate your New Year break').click()
+        await expect(page.getByRole('heading', { name: '5-day plan' })).toBeFocused()
+        await check('rough')
+        await button(/Edit$/).click()
+        await button('Customize').click()
+        await check('profile')
+        await button('Close').click()
+        await button('Detailed').click()
+        for (const date of DATES) {
+          await openDay(page, date)
+          await check(`plan-${date.replace('/', '-')}`)
+        }
+        await openDay(page, '12/30')
+        await button(/^Buy time for Year-end deep clean/).click()
+        await button('Skip Year-end shopping').click()
+        // 英語でも、日本語でも探せる
+        await button('Add a plan on 12/30').click()
+        await check('add')
+        const search = page.getByRole('searchbox')
+        await search.fill('温泉')
+        await expect(page.locator('.add-list li')).toHaveCount(1)
+        await search.fill('sauna')
+        await button(/^Hot spring day trip/).click()
+        await check('plan-changed')
+
+        await button('Start day 1 with this plan').click()
+        await expect(page.locator('.choice').last()).toHaveAttribute('aria-disabled', 'false')
+        if (screen !== 'landscape') for (const choice of await page.locator('.choice').all()) await expect(choice).toBeInViewport({ ratio: 1 })
+        await check('life')
+        await page.locator('.choice.is-unplanned').click()
+        await expect(page.locator('.choice').last()).toHaveAttribute('aria-disabled', 'false')
+        await check('life-2')
+        await button('Pause / quit').click()
+        await check('leave')
+        await button('Keep playing').click()
+        await button('Autoplay today').click()
+        await check('night')
+        await button('On to day 2').click()
+
+        // 中断して日本語にすると、途中の回もその場で日本語になり、読み直しても残る
+        await button('Pause / quit').click()
+        await button('Pause').click()
+        await check('landing-paused')
+        await page.getByRole('button', { name: '日本語' }).click()
+        await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
+        await page.reload()
+        await page.getByRole('button', { name: /^続きから/ }).click()
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText('2日目 12/31')
+        await page.goBack()
+        await page.getByRole('button', { name: 'English' }).click()
+        await button(/^Continue/).click()
+        await button('Autoplay today').click()
+        await button('Autoplay to the end').click()
+        await check('result')
+        await button('Play as someone else').click()
+        await button('Start day 1 with this plan').click()
+        // 題名は1行に収まる。2行になると、選ぶたびに次の選択肢の位置がずれる
+        const titles = page.locator('.choice-title')
+        for (let i = 0; i < 12 && (await titles.count()) > 0; i++) {
+          expect(await titles.evaluateAll((all) => all.filter((el) => el.getBoundingClientRect().height > 30).map((el) => el.textContent))).toEqual([])
+          await page.locator('.choice[aria-disabled=false]').first().click()
+          await expect(page.locator('.choice[aria-disabled=false]').or(page.getByRole('heading', { name: 'Day 1 is over' })).first()).toBeVisible()
+        }
+        await page.goBack()
+        await button('See past runs').click()
+        await check('history')
+      })
+    })
+
     test('夜に「最後までおまかせ」を押すと、残りの日が進んで結果と記録に残る', async ({ page }) => {
       const rest = page.getByRole('button', { name: '最後までおまかせ' })
       await start(page)

@@ -9,7 +9,8 @@ export default defineConfig({
   timeout: 30_000,
   // ときどき落ちるテストを隠さないよう、再実行はしない
   retries: 0,
-  use: { baseURL: `http://localhost:${PORT}` },
+  // 言葉を指定しないと、ブラウザの初期値で英語になる
+  use: { locale: 'ja-JP', baseURL: `http://localhost:${PORT}` },
   // ビルド済みのファイルを確かめる。先に `npm run build` が必要
   webServer: { command: `node node_modules/vite/bin/vite.js preview --port ${PORT} --strictPort`, port: PORT },
 })

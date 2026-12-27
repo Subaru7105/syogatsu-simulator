@@ -41,6 +41,7 @@ Updated 2026-12-27 for the day-by-day life (PRODUCT_SPEC section 0).
 - [x] The look is drawn at random; six presets and each part can be chosen regardless of gender, with the result always in view (ART_DIRECTION section 0).
 - [x] All four choices are visible without scrolling at 360×640.
 - [x] Accessible names, keyboard support, contrast and reduced motion.
+- [x] The whole game can be played in English with no Japanese left on screen or for screen readers; English choice titles fit on one line at 360px.
 - [ ] Real iPhone and Safari. — 未確認
 
 ## 5. Engineering

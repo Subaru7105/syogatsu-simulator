@@ -4,6 +4,7 @@ import { formatDate, formatDays, formatMinutes, formatProfile, formatYen } from 
 import type { DayPlan, GameConfig, Period, Plan, PlanSummary, Profile, TaskMode } from '../../domain/types'
 import { INITIAL_PLAN } from '../../domain/plan'
 import { planComment } from '../../domain/planComment'
+import { useT } from '../../i18n/LanguageContext'
 import type { PlanStyle } from '../../state/planStorage'
 import { AddTaskDialog } from './AddTaskDialog'
 import { DayTabs } from './DayTabs'
@@ -41,6 +42,7 @@ function guideFor(config: GameConfig, summary: PlanSummary, days: DayPlan[]): st
 }
 
 export function Planner({ config, profile, period, plan, ownPlan, style, summary, drawRandom, onProfile, onPeriod, onStyle, onReplace, onChange, onAdd, onRun, onTitle }: Props) {
+  const tr = useT()
   const root = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const [date, setDate] = useState(period.from)
@@ -68,23 +70,23 @@ export function Planner({ config, profile, period, plan, ownPlan, style, summary
     if (panel.current && panel.current.getBoundingClientRect().top < 0) panel.current.scrollIntoView({ block: 'start' })
   }, [selected])
 
-  const line = guideFor(config, summary, style === 'rough' ? summary.days : [day])
+  const line = tr(guideFor(config, summary, style === 'rough' ? summary.days : [day]))
   const changed = Object.keys(plan).length > 0
   return (
     <div className="planner" ref={root}>
       <header className="planner-head">
         <div>
-          <h1 tabIndex={-1}>{formatDays(summary.days.length)}のプラン</h1>
+          <h1 tabIndex={-1}>{tr(`${formatDays(summary.days.length)}のプラン`)}</h1>
           <button type="button" className="planner-profile num" onClick={() => setEditing(true)}>
-            <span>{formatProfile(profile)}</span> <u>変更</u>
+            <span>{tr(formatProfile(profile))}</span> <u>{tr('変更')}</u>
           </button>
         </div>
-        <div className="style-switch" role="group" aria-label="計画の決め方">
+        <div className="style-switch" role="group" aria-label={tr('計画の決め方')}>
           <button type="button" aria-pressed={style === 'rough'} onClick={() => onStyle('rough')}>
-            ざっくり
+            {tr('ざっくり')}
           </button>
           <button type="button" aria-pressed={style === 'detail'} onClick={() => onStyle('detail')}>
-            こまかく
+            {tr('こまかく')}
           </button>
         </div>
       </header>
@@ -113,7 +115,7 @@ export function Planner({ config, profile, period, plan, ownPlan, style, summary
             />
             {changed && (
               <button type="button" className="text-button" onClick={() => onReplace(INITIAL_PLAN)}>
-                初期プランに戻す
+                {tr('初期プランに戻す')}
               </button>
             )}
           </div>
@@ -155,7 +157,7 @@ export function Planner({ config, profile, period, plan, ownPlan, style, summary
       )}
 
       <button type="button" className="text-button planner-title" onClick={onTitle}>
-        タイトルへ戻る
+        {tr('タイトルへ戻る')}
       </button>
       <PlanTotals config={config} summary={summary} onRun={onRun} />
     </div>
@@ -170,6 +172,7 @@ interface DayProps {
 }
 
 function Day({ day, config, onChange, onAdd }: DayProps) {
+  const tr = useT()
   const routineMinutes = config.life.routines.reduce((sum, r) => sum + r.minutes, 0)
   const spans = [
     { kind: 'routine', label: '食事・身支度', minutes: routineMinutes },
@@ -179,29 +182,29 @@ function Day({ day, config, onChange, onAdd }: DayProps) {
   return (
     <section className="day" aria-labelledby={`day-${day.date}`}>
       <div className="day-head">
-        <h2 id={`day-${day.date}`}>{day.title}</h2>
+        <h2 id={`day-${day.date}`}>{tr(day.title)}</h2>
         <p className="num">
-          予定で使う体力 <b>{day.staminaUse}</b>
+          {tr('予定で使う体力')} <b>{day.staminaUse}</b>
         </p>
       </div>
       {/* 長さはおよその割合。短い時間でも、文字が入る幅は残す */}
-      <dl className="day-time num" aria-label="1日の時間の使い方">
+      <dl className="day-time num" aria-label={tr('1日の時間の使い方')}>
         {spans.map((s) => (
           <div key={s.kind} className={`is-${s.kind}`} style={{ flexGrow: s.minutes }}>
-            <dt>{s.label}</dt>
-            <dd>{formatMinutes(s.minutes)}</dd>
+            <dt>{tr(s.label)}</dt>
+            <dd>{tr(formatMinutes(s.minutes))}</dd>
           </div>
         ))}
       </dl>
       {day.overrunMinutes > 0 && (
-        <p className="day-overrun">予定が{formatMinutes(day.overrunMinutes)}、1日に収まっていません</p>
+        <p className="day-overrun">{tr(`予定が${formatMinutes(day.overrunMinutes)}、1日に収まっていません`)}</p>
       )}
       <ul>
         {day.tasks.map((planned) => (
           <TaskCard key={planned.task.id} planned={planned} onChange={(mode) => onChange(planned.task.id, mode)} />
         ))}
       </ul>
-      <button type="button" className="add-task" data-add aria-label={`${formatDate(day.date)}に予定を追加`} onClick={onAdd}>
+      <button type="button" className="add-task" data-add aria-label={tr(`${formatDate(day.date)}に予定を追加`)} onClick={onAdd}>
         ＋
       </button>
     </section>

@@ -2,6 +2,7 @@ import { useRef, type CSSProperties } from 'react'
 import { GAME_CONFIG } from '../../config/gameConfig'
 import { formatDate } from '../../domain/format'
 import { movePeriod, nearestEnd } from '../../domain/period'
+import { useT } from '../../i18n/LanguageContext'
 import type { Period } from '../../domain/types'
 import './periodPicker.css'
 
@@ -10,6 +11,7 @@ const indexOf = (date: string) => DAYS.findIndex((d) => d.date === date)
 
 /** 休みの初日と最終日を、つまみが2つの目盛り付きスライダーで選ぶ */
 export function PeriodPicker({ period, onChange }: { period: Period; onChange: (period: Period) => void }) {
+  const tr = useT()
   /** いま動かしている端。指で押した直後は、まだ決まっていない */
   const moving = useRef<keyof Period | null>(null)
 
@@ -32,12 +34,12 @@ export function PeriodPicker({ period, onChange }: { period: Period; onChange: (
     />
   )
   return (
-    <div className="period" role="group" aria-label="休みの期間">
+    <div className="period" role="group" aria-label={tr('休みの期間')}>
       <p className="num">
-        休みの期間
+        {tr('休みの期間')}
         <b>
           {formatDate(period.from)}
-          {period.from !== period.to && `〜${formatDate(period.to)}`}
+          {period.from !== period.to && tr(`〜${formatDate(period.to)}`)}
         </b>
       </p>
       <div className="slider" style={{ '--from': indexOf(period.from), '--to': indexOf(period.to) } as CSSProperties}>
@@ -52,8 +54,8 @@ export function PeriodPicker({ period, onChange }: { period: Period; onChange: (
             {formatDate(date)}
           </span>
         ))}
-        {slider('from', '初日')}
-        {slider('to', '最終日')}
+        {slider('from', tr('初日'))}
+        {slider('to', tr('最終日'))}
       </div>
     </div>
   )

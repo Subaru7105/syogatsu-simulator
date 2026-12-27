@@ -5,7 +5,7 @@
 - Provisional display title: **正月休み、どう使う？**
 - English subtitle: **SHOGATSU SIMULATOR**
 - Scenario: **2026-12-30 to 2027-01-03 (5 days) by default; any period within 2026-12-28 to 2027-01-05**
-- Locale/time zone: Japanese / `Asia/Tokyo`
+- Locale/time zone: Japanese and English / `Asia/Tokyo`
 - Initial audience: people in their 20s–30s who feel short on time
 
 ## 0. Day-by-day life (2026-12-27, takes precedence)
@@ -21,6 +21,8 @@ At the user's request the instant simulation became a day-by-day life the player
 **Planning style** — a switch in the plan header chooses `ざっくり` (first-time default: pick one of five ways to spend the holiday) or `こまかく` (day tabs, one item at a time). It can be changed at any time, both edit the same plan, and the choice is remembered. A plan edited by hand stays available as `自分で決めた予定` until the page is closed.
 
 **Comment while planning** — the character's line depends on what the planned time is made of: chores, rest, hobby, achievement, relationship, health. `ざっくり` looks at the whole holiday, `こまかく` at the day shown. A kind with 65% or more is called `ほとんど`/`ばかり`; 35% or more with a 10-point lead is `多め`; otherwise the top two are named as balanced. If plans fill under 20% of the available time after buying time or skipping, or there are none, the line is about the free time instead. Debt always comes first. Lines never judge, and the bubble keeps its height.
+
+**Languages** — Japanese and English. The first visit follows the browser: Japanese if it is Japanese, English otherwise. The title screen has a switch, and the choice is remembered. Switching also changes an unfinished run and past records. Amounts stay in yen. The request form and the browser's own input messages are not translated by the game.
 
 **Looking back** — the result shows a timeline (`いつ何をしたか`) of every action by day and time. The last 20 finished runs are stored on the device only and can be opened from the result and landing screens (`これまでの記録`).
 
